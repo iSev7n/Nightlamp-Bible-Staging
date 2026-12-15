@@ -1,6 +1,6 @@
 {
-  "name": "Nightlamp Bible",
-  "short_name": "Nightlamp",
+  "name": "Nightlamp Bible - Staging",
+  "short_name": "Nightlamp Staging",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#15121f",

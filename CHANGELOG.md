@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.7.27 — Staging environment isolation
+
+- Detect the Staging GitHub Pages path and use a separate IndexedDB database (`nightlamp_bible_staging`); the Production database name remains unchanged.
+- Separate reader-position and original-language recent-search localStorage keys between Staging and Production.
+- Separate optional STEP original-language and Tyndale study Cache Storage namespaces.
+- Keep the service-worker cache isolated by its existing registration-scope prefix and bump the Staging worker/release version to 2.7.27.
+- Label the Staging app and installed PWA clearly so development builds are not mistaken for Production.
+- Support `?nl-env=staging` when running a local development copy from a root path.
+
 ## 2.7.26 — Theme compatibility, data protection & update experience
 
 - Prevent Chromium automatic darkening from rewriting Nightlamp's seven custom palettes; Light and Sepia explicitly use a light color scheme while dark palettes explicitly use a dark color scheme.

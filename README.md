@@ -96,3 +96,16 @@ Nightlamp uses HTML, CSS, JavaScript modules, IndexedDB and a service worker. Ru
 Nightlamp’s code uses the [MIT License](LICENSE). Bible translations and third-party study materials have separate terms. Check redistribution permissions before publishing a copy. See the [original-language credits](data/original/ATTRIBUTION.txt), [study resource credits](data/study/ATTRIBUTION.txt) and [Tyndale licenses](THIRD-PARTY-TYNDALE-LICENSES.txt).
 
 > “Your word is a lamp for my feet, a light on my path.” — Psalm 119:105, NIV
+
+
+## Staging development
+
+The public Production site and the Staging site are separate GitHub Pages project paths on the same `isev7n.github.io` origin. Staging therefore uses explicit storage namespaces rather than relying on browser-origin isolation:
+
+- IndexedDB: `nightlamp_bible_staging` (Production retains `nightlamp_bible`).
+- Reader position and original-language recent searches use staging-specific localStorage keys.
+- STEP original-language and Tyndale study downloads use staging-specific Cache Storage names.
+- The service worker already namespaces its release cache by registration scope.
+
+When running a local copy from the web-server root, add `?nl-env=staging` to the URL to activate the staging namespaces. Do not remove the environment detector or rename the Production database when promoting a tested release.
+

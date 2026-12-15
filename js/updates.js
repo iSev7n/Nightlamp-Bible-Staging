@@ -1,5 +1,6 @@
 // Release checks are independent of personal data. Updating never clears local storage or IndexedDB.
-export const APP_VERSION = '2.7.26';
+import { APP_VERSION } from './environment.js';
+export { APP_VERSION };
 
 export function compareVersions(a, b) {
   const x = String(a || '').split('.').map(Number), y = String(b || '').split('.').map(Number);
