@@ -1,0 +1,14 @@
+{
+  "version": "2.7.28",
+  "channel": "staging",
+  "title": "Development update system",
+  "publishedAt": "2026-12-15",
+  "notes": [
+    "Added explicit Production and Staging release-channel identification.",
+    "Added a structured release manifest with in-app release notes.",
+    "Added optional device notifications when an update is detected.",
+    "Improved automatic update checks on launch, reconnect, app resume and while the app remains open.",
+    "Update checks verify the release channel before offering an installation.",
+    "Reading progress, notes, highlights, bookmarks, plans and downloaded study packs remain untouched by updates."
+  ]
+}

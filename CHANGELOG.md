@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.7.28 — Development update system
+
+- Add a structured `release.json` manifest containing version, channel, publication date and user-facing release notes.
+- Identify the active release channel as Staging or Production in the updater; reject metadata or service-worker channel mismatches.
+- Add an optional browser notification preference for update announcements. Notifications are only sent after the user grants permission.
+- Keep in-app update notices and automatic checks on launch, reconnect, app resume and periodically while the app is open.
+- Add a service-worker notification click handler that returns the user to Nightlamp.
+- Keep update metadata network-fresh and preserve all reading data and downloaded study resources.
+- Background checks require Nightlamp to be open; GitHub Pages does not provide server push when the browser is closed.
+
 ## 2.7.27 — Staging environment isolation
 
 - Detect the Staging GitHub Pages path and use a separate IndexedDB database (`nightlamp_bible_staging`); the Production database name remains unchanged.

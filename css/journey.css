@@ -1464,6 +1464,14 @@ body.nl-quiet #nl-settings-menu [data-settings-page='goals'],body.nl-quiet #nl-s
 }
 .nl-data-actions { margin-top:10px; }
 
+.nl-update-badges { display:flex; flex-direction:column; align-items:flex-end; gap:6px; }
+.nl-update-channel { padding:5px 8px; border-radius:999px; border:1px solid var(--nl-border); color:var(--nl-muted); font-size:9px; font-weight:900; letter-spacing:.1em; white-space:nowrap; }
+.nl-release-notes { margin-top:12px; padding:10px 11px; border:1px solid var(--nl-border); border-radius:12px; background:color-mix(in srgb,var(--nl-bg) 35%,var(--nl-panel)); }
+.nl-release-notes summary { display:flex; align-items:center; justify-content:space-between; gap:8px; color:var(--nl-text); font-size:12px; font-weight:800; cursor:pointer; }
+.nl-release-notes summary span { color:var(--nl-muted); font-size:10px; font-weight:700; }
+.nl-release-notes ul { margin:10px 0 0; padding-left:18px; color:var(--nl-muted); font-size:11px; line-height:1.55; }
+.nl-release-notes li + li { margin-top:5px; }
+
 .nl-update-banner {
   position:fixed;
   z-index:1000;

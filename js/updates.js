@@ -1,5 +1,5 @@
 // Release checks are independent of personal data. Updating never clears local storage or IndexedDB.
-import { APP_VERSION } from './environment.js';
+import { APP_VERSION, APP_ENV } from './environment.js';
 export { APP_VERSION };
 
 export function compareVersions(a, b) {
@@ -55,16 +55,25 @@ export function setupUpdates(reg, { flush, backup, lastBackup, safetyBackup, las
           <h4 id="nl-update-heading">Application updates</h4>
           <p>Keep Nightlamp secure, current and ready for offline reading.</p>
         </div>
-        <span id="nl-update-chip" class="nl-update-chip" data-state="checking">Checking…</span>
+        <div class="nl-update-badges">
+          <span id="nl-update-channel" class="nl-update-channel">${APP_ENV.toUpperCase()} CHANNEL</span>
+          <span id="nl-update-chip" class="nl-update-chip" data-state="checking">Checking…</span>
+        </div>
       </div>
       <div class="nl-version-grid">
         <div class="nl-version-tile"><span>Installed</span><strong>${APP_VERSION}</strong></div>
         <div class="nl-version-tile"><span>Latest release</span><strong id="nl-available">Checking…</strong></div>
       </div>
       <p id="nl-update-status" class="nl-update-status" role="status" aria-live="polite">Checking the release channel…</p>
-      <p id="nl-update-checked" class="nl-update-footnote">Update checks run when Nightlamp opens and periodically while online.</p>
+      <p id="nl-update-checked" class="nl-update-footnote">Automatic checks run on launch, reconnect, resume and periodically while Nightlamp is open.</p>
+      <details class="nl-release-notes" id="nl-release-notes" open>
+        <summary>Release notes <span id="nl-release-notes-version">2.7.28</span></summary>
+        <ul id="nl-release-notes-list"><li>Loading release notes…</li></ul>
+      </details>
+      <p id="nl-notification-status" class="nl-update-footnote" role="status">Device notifications are optional.</p>
       <div class="nl-update-actions">
         <button class="nl-button" id="nl-check-update" type="button">Check now</button>
+        <button class="nl-button" id="nl-enable-notifications" type="button">Enable notifications</button>
         <button class="nl-button primary" id="nl-install-update" type="button" hidden>Update now</button>
         <button class="nl-button" id="nl-update-export" type="button">Export backup</button>
         <button class="nl-button" id="nl-repair-cache" type="button">Repair app files</button>
@@ -115,9 +124,81 @@ export function setupUpdates(reg, { flush, backup, lastBackup, safetyBackup, las
   const bannerInstall = banner.querySelector('[data-update="install"]');
   const bannerVersion = banner.querySelector('.nl-update-banner-version');
 
-  let busy = false, checking = false, dismissed = null, readyVersion = null;
+  let busy = false, checking = false, dismissed = null, readyVersion = null, readyChannel = null;
   let hadController = !!navigator.serviceWorker?.controller, applying = false, lastCheck = 0;
+  let releaseMetadata = null;
   const CHECK_INTERVAL = 6 * 60 * 60 * 1000;
+  const notificationKey = `nightlamp_update_notifications_${APP_ENV}`;
+  const notificationStatus = $('nl-notification-status');
+  const notificationButton = $('nl-enable-notifications');
+  const releaseList = $('nl-release-notes-list');
+  const releaseNotesVersion = $('nl-release-notes-version');
+
+  function notificationEnabled() {
+    try { return localStorage.getItem(notificationKey) === 'enabled'; } catch { return false; }
+  }
+  function refreshNotificationControl() {
+    if (!('Notification' in window)) {
+      notificationButton.disabled = true;
+      notificationStatus.textContent = 'This browser does not support device notifications. In-app update notices remain enabled.';
+      return;
+    }
+    if (Notification.permission === 'denied') {
+      notificationButton.disabled = true;
+      notificationStatus.textContent = 'Notifications are blocked by this browser. In-app update notices remain enabled.';
+    } else if (notificationEnabled() && Notification.permission === 'granted') {
+      notificationButton.textContent = 'Notifications enabled';
+      notificationStatus.textContent = 'You will receive a device notification when a new release is detected while Nightlamp is open.';
+    } else {
+      notificationButton.textContent = 'Enable notifications';
+      notificationStatus.textContent = 'Optional: allow device notifications when Nightlamp detects an update.';
+    }
+  }
+  async function notifyUpdate(version) {
+    if (!notificationEnabled() || !('Notification' in window) || Notification.permission !== 'granted') return;
+    const key = `nightlamp_notified_${APP_ENV}_${version}`;
+    try { if (localStorage.getItem(key) === '1') return; } catch {}
+    try {
+      if (reg?.showNotification) {
+        await reg.showNotification('Nightlamp update available', {
+          body: `Version ${version} is ready. Open Nightlamp to review and install it.`,
+          icon: new URL('../assets/icon-192.png', import.meta.url).href,
+          badge: new URL('../assets/icon-192.png', import.meta.url).href,
+          tag: `nightlamp-${APP_ENV}-${version}`,
+          data: { version, channel: APP_ENV }
+        });
+      } else {
+        new Notification('Nightlamp update available', { body: `Version ${version} is ready. Open Nightlamp to review and install it.` });
+      }
+      try { localStorage.setItem(key, '1'); } catch {}
+    } catch (error) { console.warn('Nightlamp notification unavailable', error); }
+  }
+  function renderReleaseNotes(metadata) {
+    releaseMetadata = metadata;
+    releaseNotesVersion.textContent = `v${metadata.version}`;
+    releaseList.replaceChildren();
+    for (const note of (Array.isArray(metadata.notes) ? metadata.notes : [])) {
+      const item = document.createElement('li');
+      item.textContent = String(note);
+      releaseList.append(item);
+    }
+    if (!releaseList.children.length) {
+      const item = document.createElement('li'); item.textContent = 'No release notes were published.'; releaseList.append(item);
+    }
+  }
+  async function fetchReleaseMetadata() {
+    const [manifestResponse, versionResponse] = await Promise.all([
+      fetch(new URL('../release.json', import.meta.url), { cache: 'no-store' }),
+      fetch(new URL('../version.json', import.meta.url), { cache: 'no-store' })
+    ]);
+    if (!manifestResponse.ok || !versionResponse.ok) throw Error('Release metadata is unavailable');
+    const [metadata, marker] = await Promise.all([manifestResponse.json(), versionResponse.json()]);
+    if (!/^\d+\.\d+\.\d+$/.test(metadata.version || '') || metadata.version !== marker.version)
+      throw Error('Release manifest and version marker do not match');
+    if (!['production', 'staging'].includes(metadata.channel) || metadata.channel !== APP_ENV)
+      throw Error(`Release channel mismatch. This app is ${APP_ENV}; server reports ${metadata.channel || 'unknown'}. Update blocked.`);
+    return metadata;
+  }
 
   function setChip(label, state = 'idle') {
     chip.textContent = label;
@@ -152,16 +233,24 @@ export function setupUpdates(reg, { flush, backup, lastBackup, safetyBackup, las
 
   async function offer() {
     if (busy || !reg?.waiting) return;
-    let version;
-    try { version = (await workerRequest(reg.waiting, 'GET_VERSION', 3000)).version; } catch { return; }
+    let workerInfo;
+    try { workerInfo = await workerRequest(reg.waiting, 'GET_VERSION', 3000); } catch { return; }
+    const version = workerInfo.version;
+    if (workerInfo.channel !== APP_ENV) {
+      setChip('Channel mismatch', 'error');
+      feedback('A different release channel was detected. Installation is blocked to protect this environment.');
+      return;
+    }
     if (!version || compareVersions(version, APP_VERSION) <= 0) return;
     readyVersion = version;
+    readyChannel = workerInfo.channel;
     available.textContent = version;
     install.hidden = false;
     setChip('Update ready', 'available');
     feedback(`Version ${version} is ready to install.`);
     bannerVersion.textContent = `Version ${version}`;
     if (dismissed !== version) banner.hidden = false;
+    notifyUpdate(version);
   }
   function watch(worker) {
     if (!worker) return;
@@ -187,26 +276,26 @@ export function setupUpdates(reg, { flush, backup, lastBackup, safetyBackup, las
       feedback('Checking for updates…');
     }
     try {
-      const response = await fetch(new URL('../version.json', import.meta.url), { cache: 'no-store' });
-      if (!response.ok) throw Error('Version check failed');
-      const { version } = await response.json();
-      if (!/^\d+\.\d+\.\d+$/.test(version)) throw Error('Invalid release version');
+      const metadata = await fetchReleaseMetadata();
+      renderReleaseNotes(metadata);
+      const version = metadata.version;
       available.textContent = version;
-      checkedLabel.textContent = `Last checked ${new Date().toLocaleTimeString()}`;
+      checkedLabel.textContent = `Last checked ${new Date().toLocaleTimeString()} · ${metadata.channel.toUpperCase()}`;
       if (compareVersions(version, APP_VERSION) > 0) {
         setChip('Update found', 'available');
-        feedback(`Version ${version} found. Downloading update files…`);
+        feedback(`Version ${version} found on the ${metadata.channel} channel. Downloading update files…`);
+        await notifyUpdate(version);
         await reg.update();
         await offer();
         if (!reg.waiting && !reg.installing) feedback('New release detected. The download will start when the connection is ready.');
       } else {
         setChip('Up to date', 'current');
-        feedback('You are running the latest release.');
+        feedback(`You are running the latest ${metadata.channel} release.`);
         await offer();
       }
     } catch (error) {
       setChip('Check failed', 'error');
-      status.textContent = 'Unable to check right now. Your installed version and personal data are safe; retry when connected.';
+      status.textContent = `${error.message || 'Unable to check right now.'} Your installed version and personal data are safe; retry when connected.`;
       checkedLabel.textContent = `Last attempt ${new Date().toLocaleTimeString()}`;
       await offer();
     } finally {
@@ -244,8 +333,8 @@ export function setupUpdates(reg, { flush, backup, lastBackup, safetyBackup, las
         ]);
       } finally { clearTimeout(timer); }
       const target = readyVersion || available.textContent;
-      if (!/^\d+\.\d+\.\d+$/.test(target) || compareVersions(target, APP_VERSION) <= 0)
-        throw Error('No newer release confirmed. Check for updates again.');
+      if (!/^\d+\.\d+\.\d+$/.test(target) || compareVersions(target, APP_VERSION) <= 0 || readyChannel !== APP_ENV)
+        throw Error('No newer release confirmed for this channel. Check for updates again.');
       feedback('Activating update…');
       let worker = reg.waiting;
       if (!worker) {
@@ -295,6 +384,16 @@ export function setupUpdates(reg, { flush, backup, lastBackup, safetyBackup, las
     } finally { setBusy(false); }
   }
 
+  notificationButton.onclick = async () => {
+    if (!('Notification' in window)) return;
+    try {
+      const permission = await Notification.requestPermission();
+      if (permission === 'granted') { try { localStorage.setItem(notificationKey, 'enabled'); } catch {} }
+      else { try { localStorage.removeItem(notificationKey); } catch {} }
+    } catch {}
+    refreshNotificationControl();
+  };
+  refreshNotificationControl();
   checkBtn.onclick = () => check(true);
   install.onclick = apply;
   repair.onclick = repairCache;
@@ -326,8 +425,9 @@ export function setupUpdates(reg, { flush, backup, lastBackup, safetyBackup, las
     if (applying) return;
     try {
       const result = await workerRequest(navigator.serviceWorker.controller, 'GET_VERSION', 3000);
-      if (compareVersions(result.version, APP_VERSION) <= 0) return;
+      if (result.channel !== APP_ENV || compareVersions(result.version, APP_VERSION) <= 0) return;
       readyVersion = result.version;
+      readyChannel = result.channel;
       available.textContent = result.version;
       install.hidden = false;
       bannerVersion.textContent = `Version ${result.version}`;

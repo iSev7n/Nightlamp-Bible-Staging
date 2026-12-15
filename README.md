@@ -109,3 +109,10 @@ The public Production site and the Staging site are separate GitHub Pages projec
 
 When running a local copy from the web-server root, add `?nl-env=staging` to the URL to activate the staging namespaces. Do not remove the environment detector or rename the Production database when promoting a tested release.
 
+
+
+### Release channels
+
+Nightlamp has separate Production and Staging GitHub Pages paths. Each deployment publishes `version.json` and `release.json`. The release manifest must match the app's detected channel (`production` or `staging`) and service-worker channel before an update can be offered. Staging releases must never be copied to Production without an intentional promotion.
+
+Update checks run when the app opens, reconnects, returns to the foreground and periodically while it remains open. Users may opt into device notifications from **Settings → About & Updates**. Browser notifications require permission. Since this is a static GitHub Pages app without a push server, checks cannot run while the browser is fully closed.
