@@ -2,7 +2,7 @@
  * sw.js - safer install + GET-only runtime caching
  */
 
-const VERSION = "2.7.28";
+const VERSION = "2.7.29";
 const WORKER_URL = new URL(self.location?.href || self.registration.scope);
 const CHANNEL = /\/Nightlamp-Bible-Staging(?:\/|$)/i.test(new URL(self.registration.scope).pathname) || WORKER_URL.searchParams.get("channel") === "staging" ? "staging" : "production";
 const PREFIX = `nightlamp-app:${self.registration.scope}:`;
