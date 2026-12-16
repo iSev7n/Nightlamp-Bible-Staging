@@ -65,3 +65,22 @@ test('native widget accepts verified Android app origin, receives port handshake
     globalThis.setInterval = originalSetInterval;
   }
 });
+
+
+test('native widget bridge also accepts the Staging Pages path', async () => {
+  const listeners = {};
+  globalThis.location = {origin: 'https://isev7n.github.io', pathname: '/Nightlamp-Bible-Staging/'};
+  globalThis.window = {addEventListener: (name, callback) => { listeners[name] = callback; }};
+  window.top = window;
+  globalThis.document = {addEventListener: () => {}};
+  const originalSetInterval = globalThis.setInterval;
+  globalThis.setInterval = () => 0;
+  try {
+    connectNativeWidget(async () => ({theme: 'light'}));
+    const port = {onmessage:null,onmessageerror:null,postMessage(){},start(){},close(){}};
+    listeners.message({data:'',ports:[port],origin:'android-app://isev7n.github.io'});
+    assert.equal(typeof port.onmessage, 'function');
+  } finally {
+    globalThis.setInterval = originalSetInterval;
+  }
+});

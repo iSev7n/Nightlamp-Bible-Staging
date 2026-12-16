@@ -1,3 +1,9 @@
+# Nightlamp Bible Staging — 2.7.29
+
+- Fixed Android Staging native-widget bridge path validation.
+- Added Reading Activity metrics to the native widget snapshot: time in Scripture, active days, unique verses, Bible journeys, completed plans, and chapters read.
+- Removed the stylesheet's `color-scheme: only dark` override so browser controls can follow the active device/theme color scheme instead of being forced dark.
+
 # Changelog
 
 ## 2.7.28 — Development update system

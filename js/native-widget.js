@@ -61,7 +61,10 @@ export function connectNativeWidget(snapshot) {
 
   window.addEventListener('message', event => {
     if (location.origin !== PAGE_ORIGIN ||
-        !location.pathname.startsWith('/Nightlamp-Bible/') ||
+        !(
+          location.pathname.startsWith('/Nightlamp-Bible/') ||
+          location.pathname.startsWith('/Nightlamp-Bible-Staging/')
+        ) ||
         window.top !== window) return;
 
     // Chrome identifies the verified Android application using the
