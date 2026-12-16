@@ -1,14 +1,12 @@
 {
-  "version": "2.7.30",
+  "version": "2.7.31",
   "channel": "staging",
-  "title": "Update reliability",
+  "title": "Android staging synchronization",
   "publishedAt": "2026-12-15",
   "notes": [
-    "Aligned application shell, runtime, service worker and release metadata versions.",
-    "Recover update prompts when the newer service worker is already active.",
-    "Show download and retry status and recheck pending updates while online.",
-    "Validate downloaded shell and runtime before activating a release.",
-    "Preserve local reading data and retain staging isolation.",
-    "Retain 2.7.29 Android widget bridge and reading activity changes."
+    "Restore all Reading Activity fields in native snapshots.",
+    "Require staging channel handshake and acknowledge widget snapshots.",
+    "Opt out of Chromium automatic darkening for custom palettes.",
+    "Coordinate with Android staging 0.1.2."
   ]
 }

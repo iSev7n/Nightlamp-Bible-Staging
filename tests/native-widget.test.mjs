@@ -8,7 +8,7 @@ test('native widget accepts verified Android app origin, receives port handshake
   const pageOrigin = 'https://isev7n.github.io';
   const nativeOrigin = 'android-app://isev7n.github.io';
 
-  globalThis.location = {origin: pageOrigin, pathname: '/Nightlamp-Bible/'};
+  globalThis.location = {origin: pageOrigin, pathname: '/Nightlamp-Bible-Staging/'};
   globalThis.window = {
     addEventListener: (name, callback) => { listeners[name] = callback; }
   };
@@ -51,7 +51,7 @@ test('native widget accepts verified Android app origin, receives port handshake
 
     port.onmessage({data: JSON.stringify({
       type: 'nightlamp.hello',
-      version: 1,
+      version: 1, channel: 'staging',
       nonce: '12345678-1234-1234-1234-123456789abc'
     })});
     await new Promise(resolve => setImmediate(resolve));
@@ -59,6 +59,7 @@ test('native widget accepts verified Android app origin, receives port handshake
     assert.equal(messages[0].type, 'nightlamp.snapshot');
     assert.equal(messages[0].data.theme, 'forest');
 
+    port.onmessage({data: JSON.stringify({type:"nightlamp.ack",version:1,nonce:messages[0].nonce,sequence:messages[0].sequence,accepted:true})});
     await publish();
     assert.equal(messages.length, 1);
   } finally {

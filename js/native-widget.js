@@ -8,6 +8,8 @@ export function connectNativeWidget(snapshot) {
   let nonce = null;
   let last = '';
   let busy = false;
+  let pending = '';
+  let sentAt = 0;
 
   function setStatus(state, detail = '') {
     const status = { state, detail, at: new Date().toISOString() };
@@ -23,11 +25,11 @@ export function connectNativeWidget(snapshot) {
     try {
       const data = await snapshot();
       const serialized = JSON.stringify(data);
-      if (target === port && serialized !== last) {
+      if (target === port && serialized !== last && (serialized !== pending || Date.now() - sentAt > 5000)) {
         target.postMessage(JSON.stringify({
-          type: 'nightlamp.snapshot', version: 1, nonce: token, data
+          type: 'nightlamp.snapshot', version: 1, nonce: token, channel: 'staging', sequence: sentAt = Date.now(), data
         }));
-        last = serialized;
+        pending = serialized;
         setStatus('snapshot-sent', 'Widget snapshot sent through the native MessagePort');
       }
     } catch (error) {
@@ -47,14 +49,20 @@ export function connectNativeWidget(snapshot) {
       setStatus('message-rejected', 'Native handshake was not valid JSON');
       return;
     }
+    if (hello?.type === 'nightlamp.ack' && hello.nonce === nonce && hello.version === 1 && hello.sequence === sentAt) {
+      if (hello.accepted) { last = pending; setStatus('snapshot-acknowledged', 'Android saved widget snapshot'); }
+      else setStatus('snapshot-rejected', 'Android rejected snapshot; inspect Logcat');
+      return;
+    }
     if (!hello || hello.type !== 'nightlamp.hello' || hello.version !== 1 ||
         typeof hello.nonce !== 'string' || !/^[a-f0-9-]{36}$/i.test(hello.nonce)) {
       setStatus('message-rejected', 'Handshake type, version or nonce was invalid');
       return;
     }
 
+    if (hello.channel !== 'staging') return;
     nonce = hello.nonce;
-    last = '';
+    last = ''; pending = '';
     setStatus('channel-connected', 'Android handshake accepted over transferred MessagePort');
     publish();
   }
@@ -62,7 +70,6 @@ export function connectNativeWidget(snapshot) {
   window.addEventListener('message', event => {
     if (location.origin !== PAGE_ORIGIN ||
         !(
-          location.pathname.startsWith('/Nightlamp-Bible/') ||
           location.pathname.startsWith('/Nightlamp-Bible-Staging/')
         ) ||
         window.top !== window) return;
@@ -96,6 +103,7 @@ export function connectNativeWidget(snapshot) {
     }
   });
 
+  document.addEventListener('nightlamp-theme-changed', publish);
   setInterval(publish, 3000);
   document.addEventListener('visibilitychange', publish);
   setStatus('waiting-for-android', 'Waiting for the native TWA MessagePort');

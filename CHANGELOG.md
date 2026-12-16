@@ -1,3 +1,8 @@
+## 2.7.31 — Staging Android synchronization
+
+- Restore native Reading Activity metrics; staging-only handshake and acknowledged snapshots.
+- Opt out of browser automatic darkening for all custom palettes.
+
 # Nightlamp Bible Staging — 2.7.30
 
 - Aligned application shell, runtime, service worker and release metadata versions.

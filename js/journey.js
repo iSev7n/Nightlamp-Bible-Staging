@@ -705,7 +705,8 @@ export async function initJourney(ctx) {
         el.dataset.theme = lightPalette ? 'light' : 'dark';
         // Explicit `only` color-scheme prevents Chromium/Android from force-darkening
         // the app's hand-authored theme colors when the device itself is in Dark mode.
-        el.style.colorScheme = lightPalette ? 'only light' : 'only dark';
+        el.style.colorScheme = 'only light';
+        document.dispatchEvent(new Event('nightlamp-theme-changed'));
         el.style.setProperty('--reader-font-size', p.bibleSize + 'px');
         el.style.setProperty('--verse-size', p.size + 'px');
         el.style.setProperty('--verse-font', p.font);
@@ -811,7 +812,7 @@ export async function initJourney(ctx) {
     const buildBackupPayload = async () => ({
         format: 'nightlamp-2',
         backupVersion: 2,
-        appVersion: '2.7.30',
+        appVersion: '2.7.31',
         createdAt: new Date().toISOString(),
         origin: location.origin,
         readerPosition: ctx.readerPosition?.(),
@@ -1345,11 +1346,13 @@ export async function initJourney(ctx) {
         const day = date(), translation = ctx.translation(), ref = dailyRef();
         const verse = await fetchVerse(ref, translation).catch(() => null);
         if (day !== date() || translation !== ctx.translation()) throw Error('Snapshot changed');
+        const x = stats();
         const d = today(), active = plans.find(p => !isComingSoon(p) && s.plans[p.id] && nextDay(p) >= 0);
         const i = active ? nextDay(active) : -1;
         const [b,c,v] = ref.split('|');
         return { day, theme:s.prefs.theme, translation, reference:`${b} ${c}:${v}`, verse:verse?.text || '',
           todayRead:Object.keys(d.refs).length, goal:d.goal, streak:streak(), best:s.best,
+          timeInScripture:Math.floor(s.seconds/60), activeDays:x.active, uniqueVerses:x.unique, bibleJourneys:s.rounds, plansCompleted:x.plans.length, chaptersRead:chaptersRead(),
           completion:Math.min(100,100*Object.keys(s.cycle).length/refs.length), achievements:Object.keys(s.earned).length, achievementTotal:A.length,
           plan:active ? {title:active.title, day:i+1, totalDays:active.days.length, ...planProgress(active,i)} : null };
     });
