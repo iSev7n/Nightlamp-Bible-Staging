@@ -1,14 +1,14 @@
 {
-  "version": "2.7.28",
+  "version": "2.7.30",
   "channel": "staging",
-  "title": "Development update system",
+  "title": "Update reliability",
   "publishedAt": "2026-12-15",
   "notes": [
-    "Added explicit Production and Staging release-channel identification.",
-    "Added a structured release manifest with in-app release notes.",
-    "Added optional device notifications when an update is detected.",
-    "Improved automatic update checks on launch, reconnect, app resume and while the app remains open.",
-    "Update checks verify the release channel before offering an installation.",
-    "Reading progress, notes, highlights, bookmarks, plans and downloaded study packs remain untouched by updates."
+    "Aligned application shell, runtime, service worker and release metadata versions.",
+    "Recover update prompts when the newer service worker is already active.",
+    "Show download and retry status and recheck pending updates while online.",
+    "Validate downloaded shell and runtime before activating a release.",
+    "Preserve local reading data and retain staging isolation.",
+    "Retain 2.7.29 Android widget bridge and reading activity changes."
   ]
 }

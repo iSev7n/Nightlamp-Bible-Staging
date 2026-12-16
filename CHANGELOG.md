@@ -1,3 +1,12 @@
+# Nightlamp Bible Staging — 2.7.30
+
+- Aligned application shell, runtime, service worker and release metadata versions.
+- Recover update prompts when the newer service worker is already active.
+- Show download and retry status and recheck pending updates while online.
+- Validate downloaded shell and runtime before activating a release.
+- Preserve local reading data and retain staging isolation.
+- Retain 2.7.29 Android widget bridge and reading activity changes.
+
 # Nightlamp Bible Staging — 2.7.29
 
 - Fixed Android Staging native-widget bridge path validation.

@@ -2,7 +2,7 @@
  * sw.js - safer install + GET-only runtime caching
  */
 
-const VERSION = "2.7.28";
+const VERSION = "2.7.30";
 const WORKER_URL = new URL(self.location?.href || self.registration.scope);
 const CHANNEL = /\/Nightlamp-Bible-Staging(?:\/|$)/i.test(new URL(self.registration.scope).pathname) || WORKER_URL.searchParams.get("channel") === "staging" ? "staging" : "production";
 const PREFIX = `nightlamp-app:${self.registration.scope}:`;
@@ -107,6 +107,16 @@ async function fetchRelease() {
     const response = await fetch(new Request(url, {cache:'reload'}));
     if (!response.ok) throw Error(`Download failed: ${url.pathname}`);
     results.push([url.href, response]);
+  }
+  // Verify the actual application shell and runtime, not just release metadata.
+  for (const [url, response] of results) {
+    const path = new URL(url).pathname;
+    if (path.endsWith('/index.html') || url === self.registration.scope) {
+      if (!(await response.clone().text()).includes(`Offline Bible · ${VERSION}`)) throw Error('Application shell version mismatch.');
+    }
+    if (path.endsWith('/js/environment.js')) {
+      if (!(await response.clone().text()).includes(`APP_VERSION = '${VERSION}'`)) throw Error('Application runtime version mismatch.');
+    }
   }
   // Recheck after downloading, in case a deployment changed midway.
   const [marker, manifest] = await Promise.all([

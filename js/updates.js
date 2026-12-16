@@ -67,7 +67,7 @@ export function setupUpdates(reg, { flush, backup, lastBackup, safetyBackup, las
       <p id="nl-update-status" class="nl-update-status" role="status" aria-live="polite">Checking the release channel…</p>
       <p id="nl-update-checked" class="nl-update-footnote">Automatic checks run on launch, reconnect, resume and periodically while Nightlamp is open.</p>
       <details class="nl-release-notes" id="nl-release-notes" open>
-        <summary>Release notes <span id="nl-release-notes-version">2.7.28</span></summary>
+        <summary>Release notes <span id="nl-release-notes-version">2.7.30</span></summary>
         <ul id="nl-release-notes-list"><li>Loading release notes…</li></ul>
       </details>
       <p id="nl-notification-status" class="nl-update-footnote" role="status">Device notifications are optional.</p>
@@ -125,7 +125,7 @@ export function setupUpdates(reg, { flush, backup, lastBackup, safetyBackup, las
   const bannerVersion = banner.querySelector('.nl-update-banner-version');
 
   let busy = false, checking = false, dismissed = null, readyVersion = null, readyChannel = null;
-  let hadController = !!navigator.serviceWorker?.controller, applying = false, lastCheck = 0;
+  let applying = false, lastCheck = 0;
   let releaseMetadata = null;
   const CHECK_INTERVAL = 6 * 60 * 60 * 1000;
   const notificationKey = `nightlamp_update_notifications_${APP_ENV}`;
@@ -232,9 +232,12 @@ export function setupUpdates(reg, { flush, backup, lastBackup, safetyBackup, las
   refreshBackup();
 
   async function offer() {
-    if (busy || !reg?.waiting) return;
+    if (busy || !reg) return false;
+    const worker = reg.waiting || navigator.serviceWorker.controller;
+    if (!worker) return false;
+    const activated = worker === navigator.serviceWorker.controller;
     let workerInfo;
-    try { workerInfo = await workerRequest(reg.waiting, 'GET_VERSION', 3000); } catch { return; }
+    try { workerInfo = await workerRequest(worker, 'GET_VERSION', 3000); } catch { return false; }
     const version = workerInfo.version;
     if (workerInfo.channel !== APP_ENV) {
       setChip('Channel mismatch', 'error');
@@ -246,16 +249,18 @@ export function setupUpdates(reg, { flush, backup, lastBackup, safetyBackup, las
     readyChannel = workerInfo.channel;
     available.textContent = version;
     install.hidden = false;
-    setChip('Update ready', 'available');
-    feedback(`Version ${version} is ready to install.`);
+    install.textContent = bannerInstall.textContent = activated ? 'Restart Nightlamp' : 'Update now';
+    setChip(activated ? 'Restart to finish' : 'Update ready', 'available');
+    feedback(activated ? `Version ${version} is active. Restart Nightlamp to finish.` : `Version ${version} is ready to install.`);
     bannerVersion.textContent = `Version ${version}`;
     if (dismissed !== version) banner.hidden = false;
     notifyUpdate(version);
+    return true;
   }
   function watch(worker) {
     if (!worker) return;
     worker.addEventListener('statechange', () => {
-      if (worker.state === 'installed') offer();
+      if (worker.state === 'installed' || worker.state === 'activated') offer();
       if (worker.state === 'redundant' && !reg.waiting) {
         setChip('Download failed', 'error');
         feedback('Update download failed. Your current version is still available. Retry when connected.');
@@ -285,9 +290,16 @@ export function setupUpdates(reg, { flush, backup, lastBackup, safetyBackup, las
         setChip('Update found', 'available');
         feedback(`Version ${version} found on the ${metadata.channel} channel. Downloading update files…`);
         await notifyUpdate(version);
+        if (await offer()) return;
         await reg.update();
-        await offer();
-        if (!reg.waiting && !reg.installing) feedback('New release detected. The download will start when the connection is ready.');
+        if (await offer()) return;
+        if (reg.installing) {
+          setChip('Downloading…', 'checking');
+          feedback('Downloading application files. Keep Nightlamp open.');
+        } else {
+          setChip('Retry needed', 'error');
+          feedback('No new worker is ready. Check again after deployment completes.');
+        }
       } else {
         setChip('Up to date', 'current');
         feedback(`You are running the latest ${metadata.channel} release.`);
@@ -348,6 +360,8 @@ export function setupUpdates(reg, { flush, backup, lastBackup, safetyBackup, las
         }
       }
       if (worker) {
+        const info = await workerRequest(worker, 'GET_VERSION', 3000);
+        if (info.channel !== APP_ENV || compareVersions(info.version, target) < 0) throw Error('Waiting worker does not match the confirmed release.');
         try { worker.postMessage({ type: 'SKIP_WAITING' }); } catch {}
       }
       await waitForController(navigator.serviceWorker, target);
@@ -421,7 +435,6 @@ export function setupUpdates(reg, { flush, backup, lastBackup, safetyBackup, las
   offer();
 
   navigator.serviceWorker.addEventListener('controllerchange', async () => {
-    if (!hadController) { hadController = true; return; }
     if (applying) return;
     try {
       const result = await workerRequest(navigator.serviceWorker.controller, 'GET_VERSION', 3000);
@@ -433,7 +446,7 @@ export function setupUpdates(reg, { flush, backup, lastBackup, safetyBackup, las
       bannerVersion.textContent = `Version ${result.version}`;
       banner.querySelector('strong').textContent = 'Nightlamp update installed';
       banner.querySelector('p').textContent = 'The new release is active. Reload Nightlamp to finish switching versions.';
-      bannerInstall.textContent = 'Reload Nightlamp';
+      install.textContent = bannerInstall.textContent = 'Restart Nightlamp';
       setChip('Reload to finish', 'available');
       feedback(`Version ${result.version} is active. Reload to finish.`);
       banner.hidden = false;
@@ -442,11 +455,11 @@ export function setupUpdates(reg, { flush, backup, lastBackup, safetyBackup, las
 
   window.addEventListener('online', () => check(false));
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && Date.now() - lastCheck > CHECK_INTERVAL) check(false);
+    if (!document.hidden) { offer(); if (Date.now() - lastCheck > CHECK_INTERVAL) check(false); }
   });
   window.setInterval(() => {
-    if (!document.hidden && navigator.onLine && Date.now() - lastCheck > CHECK_INTERVAL) check(false);
-  }, 15 * 60 * 1000);
+    if (!document.hidden && navigator.onLine && (Date.now() - lastCheck > CHECK_INTERVAL || (compareVersions(available.textContent, APP_VERSION) > 0 && !readyVersion))) check(false);
+  }, 60 * 1000);
 
   check(false);
 }
