@@ -25,7 +25,7 @@ export function connectNativeWidget(snapshot) {
     try {
       const data = await snapshot();
       const serialized = JSON.stringify(data);
-      if (target === port && serialized !== last && (serialized !== pending || Date.now() - sentAt > 5000)) {
+      if (target === port && token === nonce && serialized !== last && (serialized !== pending || Date.now() - sentAt > 5000)) {
         target.postMessage(JSON.stringify({
           type: 'nightlamp.snapshot', version: 1, nonce: token, channel: 'staging', sequence: sentAt = Date.now(), data
         }));
@@ -60,14 +60,14 @@ export function connectNativeWidget(snapshot) {
       return;
     }
 
-    if (hello.channel !== 'staging') return;
+    if (hello.channel !== 'staging') { setStatus('message-rejected', 'Wrong release channel'); return; }
+    if (nonce !== hello.nonce) { last = ''; pending = ''; sentAt = 0; }
     nonce = hello.nonce;
-    last = ''; pending = '';
     setStatus('channel-connected', 'Android handshake accepted over transferred MessagePort');
     publish();
   }
 
-  window.addEventListener('message', event => {
+  function attachPort(event) {
     if (location.origin !== PAGE_ORIGIN ||
         !(
           location.pathname.startsWith('/Nightlamp-Bible-Staging/')
@@ -97,15 +97,24 @@ export function connectNativeWidget(snapshot) {
       port.onmessage = handleNativeMessage;
       port.onmessageerror = () => setStatus('port-error', 'MessagePort could not deserialize a message');
       port.start();
+      port.postMessage(JSON.stringify({type:'nightlamp.ready', version:1, channel:'staging'}));
       setStatus('port-received', 'Verified Android MessagePort received; awaiting handshake');
     } catch (error) {
       setStatus('channel-error', String(error?.message || error));
     }
-  });
+  }
+  window.addEventListener('message', attachPort);
+  if (window.__nightlampEarlyListener) {
+    window.removeEventListener('message', window.__nightlampEarlyListener);
+    const queued = window.__nightlampEarlyPorts || [];
+    delete window.__nightlampEarlyListener;
+    delete window.__nightlampEarlyPorts;
+    for (const event of queued) attachPort(event);
+  }
 
   document.addEventListener('nightlamp-theme-changed', publish);
   setInterval(publish, 3000);
   document.addEventListener('visibilitychange', publish);
-  setStatus('waiting-for-android', 'Waiting for the native TWA MessagePort');
+  if (!port) setStatus('waiting-for-android', 'Waiting for the native TWA MessagePort');
   return publish;
 }

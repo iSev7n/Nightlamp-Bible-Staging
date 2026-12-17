@@ -1,12 +1,11 @@
 {
-  "version": "2.7.31",
+  "version": "2.7.32",
   "channel": "staging",
-  "title": "Android staging synchronization",
+  "title": "Native bridge startup recovery",
   "publishedAt": "2026-12-15",
   "notes": [
-    "Restore all Reading Activity fields in native snapshots.",
-    "Require staging channel handshake and acknowledge widget snapshots.",
-    "Opt out of Chromium automatic darkening for custom palettes.",
-    "Coordinate with Android staging 0.1.2."
+    "Capture the native MessagePort before asynchronous app initialization.",
+    "Send explicit web-ready diagnostics and preserve handshake retry state.",
+    "Coordinate with Android staging 0.1.3."
   ]
 }

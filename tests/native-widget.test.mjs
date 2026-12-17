@@ -23,7 +23,7 @@ test('native widget accepts verified Android app origin, receives port handshake
     const port = {
       onmessage: null,
       onmessageerror: null,
-      postMessage: message => messages.push(JSON.parse(message)),
+      postMessage: message => { const obj = JSON.parse(message); if (obj.type !== "nightlamp.ready") messages.push(obj); },
       start() {},
       close() {}
     };
@@ -85,3 +85,16 @@ test('native widget bridge also accepts the Staging Pages path', async () => {
     globalThis.setInterval = originalSetInterval;
   }
 });
+
+ test('early transferred port is recovered after async initialization', async () => {
+  const messages=[]; const listeners={};
+  const port={postMessage:m=>messages.push(JSON.parse(m)),start(){},close(){}};
+  globalThis.location={origin:'https://isev7n.github.io',pathname:'/Nightlamp-Bible-Staging/'};
+  globalThis.window={addEventListener:(n,f)=>listeners[n]=f,removeEventListener(){},__nightlampEarlyListener(){},__nightlampEarlyPorts:[{origin:'android-app://isev7n.github.io',ports:[port]}]}; window.top=window;
+  globalThis.document={addEventListener(){}};
+  const old=setInterval; globalThis.setInterval=()=>0;
+  try {connectNativeWidget(async()=>({theme:'sepia'})); assert.equal(messages[0].type,'nightlamp.ready');
+    port.onmessage({data:JSON.stringify({type:'nightlamp.hello',version:1,channel:'staging',nonce:'12345678-1234-1234-1234-123456789abc'})});
+    await new Promise(r=>setImmediate(r)); assert.equal(messages[1].data.theme,'sepia');
+  } finally {globalThis.setInterval=old;}
+ });

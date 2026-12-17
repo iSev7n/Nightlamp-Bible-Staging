@@ -1,3 +1,8 @@
+## 2.7.32 — Native bridge startup recovery
+
+- Capture early TWA port transfers and report web readiness.
+- Preserve nonce checks and staging isolation.
+
 ## 2.7.31 — Staging Android synchronization
 
 - Restore native Reading Activity metrics; staging-only handshake and acknowledged snapshots.
