@@ -1,3 +1,13 @@
+## 2.7.33 — Streak evolutions and final staging release candidate
+
+- Enlarge the daily rhythm flame; add a new palette and ember treatment every seven consecutive completed goal days.
+- Keep the seven custom theme backgrounds unchanged; completed day indicators and goal bar use the active flame palette.
+- Add a Streak animations preference and respect reduced motion. Incomplete goals stay incomplete and do not advance evolution.
+- Replace the Reading Activity Bible journeys metric with a lifetime distinct Books completed count. Keep the detailed Bible journey round counter and all saved data.
+- Suppress transient native tap highlight on interactive word selection, retaining selected/saved highlight styling.
+- Send the derived book count and active flame accent in the existing validated staging snapshot (protocol v1).
+- Coordinate with Android Staging 0.1.5. No production deployment or data migration.
+
 ## 2.7.32 — Native bridge startup recovery
 
 - Capture early TWA port transfers and report web readiness.

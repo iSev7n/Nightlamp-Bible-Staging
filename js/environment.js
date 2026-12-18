@@ -11,5 +11,5 @@ export function detectEnvironment(pathname = globalThis.location?.pathname || ''
 export const APP_ENV = detectEnvironment();
 export const IS_STAGING = APP_ENV === 'staging';
 export const STORAGE_SUFFIX = IS_STAGING ? '_staging' : '';
-export const APP_VERSION = '2.7.32';
+export const APP_VERSION = '2.7.33';
 export const scopedName = name => `${name}${STORAGE_SUFFIX}`;

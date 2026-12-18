@@ -19,7 +19,8 @@ test('native widget accepts verified Android app origin, receives port handshake
   globalThis.setInterval = () => 0;
 
   try {
-    const publish = connectNativeWidget(async () => ({theme: 'forest', todayRead: 2}));
+    let snapshot = {theme:'forest', todayRead:2, streak:7, booksCompleted:1, streakColor:'#75baff'};
+    const publish = connectNativeWidget(async () => snapshot);
     const port = {
       onmessage: null,
       onmessageerror: null,
@@ -58,10 +59,18 @@ test('native widget accepts verified Android app origin, receives port handshake
     assert.equal(messages.length, 1);
     assert.equal(messages[0].type, 'nightlamp.snapshot');
     assert.equal(messages[0].data.theme, 'forest');
+    assert.equal(messages[0].data.booksCompleted,1);
+    assert.equal(messages[0].data.streakColor,'#75baff');
 
     port.onmessage({data: JSON.stringify({type:"nightlamp.ack",version:1,nonce:messages[0].nonce,sequence:messages[0].sequence,accepted:true})});
     await publish();
     assert.equal(messages.length, 1);
+    snapshot = {...snapshot, theme:'light', streak:14, booksCompleted:2, streakColor:'#ffcf78'};
+    await publish();
+    assert.equal(messages.length,2);
+    assert.equal(messages[1].data.booksCompleted,2);
+    assert.equal(messages[1].data.streakColor,'#ffcf78');
+    assert.equal(messages[1].data.theme,'light');
   } finally {
     globalThis.setInterval = originalSetInterval;
   }

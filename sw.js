@@ -2,7 +2,7 @@
  * sw.js - safer install + GET-only runtime caching
  */
 
-const VERSION = "2.7.32";
+const VERSION = "2.7.33";
 const WORKER_URL = new URL(self.location?.href || self.registration.scope);
 const CHANNEL = /\/Nightlamp-Bible-Staging(?:\/|$)/i.test(new URL(self.registration.scope).pathname) || WORKER_URL.searchParams.get("channel") === "staging" ? "staging" : "production";
 const PREFIX = `nightlamp-app:${self.registration.scope}:`;
@@ -18,6 +18,8 @@ const PRECACHE = [
   "./css/journey.css",
   "./js/design-system.js",
   "./js/journey.js",
+  "./js/streak-evolution.js",
+  "./js/reading-activity.js",
   "./js/native-widget.js",
   "./js/reading-session.js",
   ...Array.from({length:30},(_,i)=>`./assets/journey/day-${String(i+1).padStart(2,'0')}.webp`),

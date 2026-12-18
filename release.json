@@ -1,11 +1,13 @@
 {
-  "version": "2.7.32",
+  "version": "2.7.33",
   "channel": "staging",
-  "title": "Native bridge startup recovery",
-  "publishedAt": "2026-12-15",
+  "title": "Streak evolutions and final staging polish",
+  "publishedAt": "2026-12-17",
   "notes": [
-    "Capture the native MessagePort before asynchronous app initialization.",
-    "Send explicit web-ready diagnostics and preserve handshake retry state.",
-    "Coordinate with Android staging 0.1.3."
+    "A larger animated flame evolves every seven completed streak days, starting with Blue Embers at day seven.",
+    "Completed daily check circles and the goal bar follow the flame. The original theme backgrounds stay unchanged.",
+    "Reading Activity now counts distinct lifetime Books Completed; existing reading history is retained.",
+    "Remove the transient blue word-selection tap highlight.",
+    "Android Staging 0.1.5 updates Discover Scripture previews, metric icons and streak colors."
   ]
 }

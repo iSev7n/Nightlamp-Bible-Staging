@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en" data-nl-theme="nightlamp" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Nightlamp Staging • Streak test</title>
+  <link rel="stylesheet" href="../css/theme.css">
+  <link rel="stylesheet" href="../css/journey.css">
+  <style>
+    body{margin:0;background:var(--nl-bg);color:var(--nl-text);font-family:system-ui,sans-serif}
+    main{max-width:480px;margin:auto;padding:16px;box-sizing:border-box}
+    h1{font:700 23px/1.2 system-ui;margin:10px 0}
+    .qa-controls{display:grid;gap:13px;background:var(--nl-panel);border:1px solid var(--nl-border);padding:16px;border-radius:16px}
+    .qa-controls label{display:grid;gap:5px;font-size:14px}
+    .qa-controls input,.qa-controls select{font:inherit;color:var(--nl-text);accent-color:var(--nl-gold)}
+    .qa-controls input[type=number],.qa-controls select{background:var(--nl-bg);border:1px solid var(--nl-border);padding:9px;border-radius:8px}
+    .qa-controls label:last-child{display:flex;align-items:center;gap:8px}
+    .qa-controls output{font-weight:700}
+    .qa-buttons{display:flex;flex-wrap:wrap;gap:5px}
+    .qa-buttons button{flex:1;min-width:66px}
+    .qa-card h2{margin:0}
+    .qa-help{font-size:13px;color:var(--nl-muted)}
+  </style>
+</head>
+<body>
+<main>
+  <h1>Streak evolution test</h1>
+  <p class="qa-help">Staging-only preview. Change the sample streak and daily goal without touching your real reading data.</p>
+  <div class="qa-controls">
+    <label>Completed streak before today <input min="0" max="10000" step="1" value="12" type="number" id="days"></label>
+    <div class="qa-buttons">
+      <button class="nl-button" id="previous">− 7 days</button>
+      <button class="nl-button" id="next">+ 7 days</button>
+      <button class="nl-button" id="complete">Complete goal</button>
+    </div>
+    <label>Today's verses <output id="progress">8 / 10</output><input id="read" type="range" min="0" max="10" value="8"></label>
+    <label>Theme <select id="theme"><option>nightlamp</option><option>midnight</option><option>amoled</option><option>sepia</option><option>light</option><option>forest</option><option>dark</option></select></label>
+    <label><input id="motion" type="checkbox" checked> Streak animations</label>
+  </div>
+  <div class="nl-wrap qa-card" id="preview" style="padding:0"></div>
+</main>
+<script type="module">
+  import {renderStreakCard} from '../js/streak-evolution.js';
+  const $=id=>document.getElementById(id);
+  const refresh=()=>{
+    const days=Math.max(0,Math.min(10000,Math.floor(+$('days').value||0)));
+    const todayRead=+$('read').value, done=todayRead>=10, count=days+Number(done);
+    const today=new Date();
+    const week=Array.from({length:7},(_,i)=>{
+      const d=new Date(today);d.setDate(d.getDate()+i-6);
+      return {date:d.toLocaleDateString(),label:d.toLocaleDateString(undefined,{weekday:'short'}),done:i===6?done:6-i<=days};
+    });
+    document.documentElement.dataset.nlTheme=$('theme').value;
+    document.documentElement.dataset.theme=['light','sepia'].includes($('theme').value)?'light':'dark';
+    document.documentElement.style.colorScheme='only light';
+    document.body.classList.toggle('nl-streak-motion-off',!$('motion').checked);
+    $('progress').value=todayRead+' / 10';
+    $('preview').innerHTML=renderStreakCard({count,best:count,todayRead,goal:10,done,week});
+  };
+  $('previous').onclick=()=>{$('days').value=Math.max(0,+$('days').value-7);refresh()};
+  $('next').onclick=()=>{$('days').value=Math.min(10000,+$('days').value+7);refresh()};
+  $('complete').onclick=()=>{$('read').value=10;refresh()};
+  for(const id of ['days','read','theme','motion'])$(id).addEventListener('input',refresh);
+  refresh();
+</script>
+</body>
+</html>

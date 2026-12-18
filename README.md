@@ -41,7 +41,8 @@ Select a screenshot for a closer look at version 2.7.18.
 Read six different verses in **Bible** and four more in **Scroll** to reach the default daily goal of ten. Both views contribute to the same **Verses read**, **Unique verses** and **Time in Scripture** totals. You can stop halfway through a chapter and keep the progress you made.
 
 - **In Bible**, a soft tint on a verse number means it counted today. Nightlamp estimates your pace from verse length and pauses as you read. Quick swipes alone don’t count. Opening **Word by Word Highlight** in the Bible reader counts the selected verse immediately, even if you close the window without saving.
-- **In Journey**, gold squares on the Scripture calendar mark days you reached your goal. Reading activity shows your completed plans, distinct chapters read in full and the daily total above each bar. On smaller screens, Month view wraps into rows in date order, from oldest to newest.
+- **In Journey**, gold squares on the Scripture calendar mark days you reached your goal. Reading activity shows your completed plans, distinct books and chapters read in full and the daily total above each bar. On smaller screens, Month view wraps into rows in date order, from oldest to newest.
+- **On Home**, the flame evolves every seven completed streak days: Blue Embers at day 7, Golden Embers at day 14 and a new evolution each week. Completed check circles and the daily goal bar use the same colors. Toggle Streak animations in Goals & Celebrations.
 - **In Settings → Goals & Celebrations**, change your target, switch off the completion animation or adjust sounds. If you’ve started reading today, a new target takes effect tomorrow.
 
 Prefer to leave the numbers behind? **Quiet Place** pauses tracking and celebrations while keeping your existing progress. Use the gear in the reader to switch back.
