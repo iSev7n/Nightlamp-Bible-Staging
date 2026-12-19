@@ -1796,3 +1796,40 @@ body.nl-quiet #nl-settings-menu [data-settings-page='goals'],body.nl-quiet #nl-s
 .nl-update-banner[data-progress="preparing"] .nl-update-banner-icon,.nl-update-banner[data-progress="verifying"] .nl-update-banner-icon{animation:nl-update-pulse 1.8s ease-in-out infinite}
 @keyframes nl-update-pulse{50%{box-shadow:0 0 16px var(--nl-gold);opacity:.75}}
 @media(prefers-reduced-motion:reduce){.nl-install-track i{transition:none}.nl-update-banner .nl-update-banner-icon{animation:none!important}}
+
+/* 2.8.5 — targeted reading-space and navigation refinements. */
+body.nl-bible.nl-reader-view .titlebar,body.nl-scroll-page .titlebar{display:none!important}
+body.nl-bible.nl-reader-view:not(.nl-quiet) .workbench{height:calc(100dvh - 66px)}
+body.nl-scroll-page #nl-page{top:0}
+body.nl-bible .tabbar{padding-left:0;align-items:stretch}
+body.nl-bible .tabbar .tabbtn{flex:1 1 0;min-width:0;height:100%;padding-inline:6px}
+.nl-collection-tabs{display:flex;flex:none;gap:5px;background:var(--nl-bg);border-bottom:1px solid var(--nl-border);padding:6px 8px;justify-content:center}
+.nl-collection-tabs button{flex:1;max-width:180px;min-width:0;min-height:34px;border:1px solid transparent;background:transparent;color:var(--nl-muted);border-radius:8px;font:600 12px system-ui;cursor:pointer}
+.nl-collection-tabs button.active{color:var(--nl-gold);border-color:var(--nl-border);background:var(--nl-panel)}
+.nl-collection-tabs button:focus-visible{outline:2px solid var(--nl-gold);outline-offset:1px}
+body.nl-quiet .nl-collection-tabs{display:none!important}
+:root[data-nl-theme] body:not(.nl-quiet) #panelReader .chapnav .nav-right{width:100%;justify-content:center;gap:clamp(2px,1.05vw,5px)}
+#panelReader .chapnav .toolgroup{display:flex;flex:none}
+@media(max-width:310px){:root[data-nl-theme] body:not(.nl-quiet) #panelReader .chapnav .nav-right{gap:2px}}
+.nl-home-library h2{font-size:16px;margin:0 0 10px}
+.nl-home-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.nl-home-shortcut{display:flex;align-items:center;justify-content:flex-start;gap:8px;text-align:left;min-height:40px;min-width:0;border:1px solid var(--nl-border);border-radius:9px;padding:8px 10px;background:var(--nl-bg);color:var(--nl-text);font:600 13px system-ui;cursor:pointer}
+.nl-home-shortcut svg{flex:none;width:18px;height:18px;color:var(--nl-gold)}
+@media(min-width:650px){.nl-home-shortcuts{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#nl-page .nl-scroll:not(.nl-plan-reading) .nl-scroll-top{max-height:150px;opacity:1;visibility:visible;transition:opacity .22s ease,max-height .22s ease,margin .22s ease;overflow:visible}
+#nl-page .nl-scroll:not(.nl-plan-reading).controls-idle .nl-scroll-top{max-height:0;opacity:0;visibility:hidden;overflow:hidden;pointer-events:none;margin-bottom:-5px}
+#nl-page .nl-scroll:not(.nl-plan-reading).controls-idle .nl-scroll-top:focus-within{max-height:150px;opacity:1;visibility:visible;overflow:visible;pointer-events:auto;margin-bottom:0}
+@media(prefers-reduced-motion:reduce){#nl-page .nl-scroll:not(.nl-plan-reading) .nl-scroll-top{transition:none}}
+#settingsModal .nl-settings-link{min-height:58px;padding:10px 12px}
+#settingsModal .nl-settings-symbol{width:34px;height:34px;flex-basis:34px;border-radius:10px}
+#settingsModal .nl-settings-symbol svg{width:18px;height:18px}
+#settingsModal .nl-settings-group{margin-bottom:15px}
+#settingsModal .nl-release-history-entry{border-top:1px solid var(--nl-border);padding:10px 0}
+#settingsModal .nl-release-history-entry:last-child{padding-bottom:0}
+#settingsModal .nl-release-history-entry summary{overflow-wrap:anywhere}
+#settingsModal .nl-release-history-text{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 system-ui;color:var(--nl-muted)}
+
+/* The selected My Bible subtab already identifies the contents. */
+#panelBookmarks .chapnav{display:none!important}
+#panelNotes .chapnav .nav-left,#panelHighlights .chapnav .nav-left{display:none!important}
+#panelNotes .chapnav .nav-right,#panelHighlights .chapnav .nav-right{width:100%;justify-content:flex-start;flex-wrap:wrap}

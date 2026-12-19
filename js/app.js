@@ -383,7 +383,10 @@ async function importReaderPosition(value){
   await openChapter(position.book,position.chapter,false,position);
 }
 
+let collectionTab = "notes";
 function setMainTab(name) {
+  if(name==="collection")name=collectionTab;
+  if(["notes","bookmarks","highlights"].includes(name))collectionTab=name;
   closeInlineHighlight();
   if(name!=="reader")captureReaderPosition();
   if(name!=="reader")audio.stop();
@@ -392,6 +395,11 @@ function setMainTab(name) {
   const b = name === "bookmarks";
   const h = name === "highlights";
   const s = name === "study";
+  const collection = n || b || h;
+  document.body.classList.toggle("nl-reader-view", r);
+  $("collectionTabs").hidden=!collection;
+  $("tabCollection").classList.toggle("active",collection);
+  $("tabCollection").setAttribute("aria-selected",String(collection));
 
   if ($("panelReader")) $("panelReader").hidden = !r;
   if ($("panelNotes")) $("panelNotes").hidden = !n;
@@ -419,6 +427,7 @@ function setMainTab(name) {
 
 function wireMainTabs() {
   on("tabReader", "click", () => setMainTab("reader"));
+  on("tabCollection", "click", () => setMainTab("collection"));
   on("tabNotes", "click", () => setMainTab("notes"));
   on("tabBookmarks", "click", () => setMainTab("bookmarks"));
   on("tabHighlights", "click", () => setMainTab("highlights"));
@@ -1581,7 +1590,7 @@ function setupNotesPanel() {
   });
 
   on("notesTypeFilter", "change", async () => {state.notesFilter=$("notesTypeFilter").value;await refreshNotesListInto($("notesListMain"));});
-  on("manageNoteTypesBtn", "click", () => { $("settingsBtn").click(); $("noteTypesSettings").open=true; $("noteTypesSettings").scrollIntoView({block:"start"}); });
+  on("manageNoteTypesBtn", "click", () => { $("settingsBtn").click(); showSettingsPage("note-types"); $("noteTypesSettings").open=true; $("noteTypesSettings").scrollIntoView({block:"start"}); });
   on("addNoteTypeBtn", "click", async () => {let input=$("newNoteType"), name=input.value.trim(); if(!name||noteTypes.some(t=>t.label.toLowerCase()===name.toLowerCase())||name.toLowerCase()==='uncategorized'){ $("noteTypesMessage").textContent="Enter a unique note type.";return;} noteTypes.push({id:'custom-'+(crypto.randomUUID?.()||Date.now().toString(36)),label:name}); input.value=''; await storeNoteTypes(); });
 }
 
@@ -1876,7 +1885,7 @@ async function init() {
   await openChapter(state.book, state.chapter,false,readerPosition);
 
   try {
-    journey = await initJourney({db:state.db, beforeLeaveBible:captureReaderPosition, readerPosition: captureReaderPosition, restoreReaderPosition:importReaderPosition, refresh:async()=>{ await openChapter(readerPosition?.book||state.book,readerPosition?.chapter||state.chapter,false,readerPosition); if (!$("panelNotes").hidden) await refreshNotesListInto($("notesListMain")); if (!$("panelBookmarks").hidden) await renderVerseBookmarksOnlyInto($("bookmarksListMain")); if (!$("panelHighlights").hidden) await renderHighlightsOnlyInto($("highlightsListMain")); }, reloadNoteTypes, reloadHighlightPreferences:async()=>{await loadHighlightLabels();populateHighlightLabelsUI();populateHighlightFilterUI();}, noteTypeOptions:()=>[...noteTypes,{id:'uncategorized',label:'Uncategorized'}], translation:()=>state.translation, open:async (b,c,v)=>{setMainTab("reader");state.book=b;populateChapters();await openChapter(b,c);let row=state.verses.find(x=>x.verse===v);if(row){selectVerse(row);document.querySelector(`[data-key="${b}|${c}|${v}"]`)?.scrollIntoView({block:"center"});}}});
+    journey = await initJourney({db:state.db, openBibleTab:setMainTab, beforeLeaveBible:captureReaderPosition, readerPosition: captureReaderPosition, restoreReaderPosition:importReaderPosition, refresh:async()=>{ await openChapter(readerPosition?.book||state.book,readerPosition?.chapter||state.chapter,false,readerPosition); if (!$("panelNotes").hidden) await refreshNotesListInto($("notesListMain")); if (!$("panelBookmarks").hidden) await renderVerseBookmarksOnlyInto($("bookmarksListMain")); if (!$("panelHighlights").hidden) await renderHighlightsOnlyInto($("highlightsListMain")); }, reloadNoteTypes, reloadHighlightPreferences:async()=>{await loadHighlightLabels();populateHighlightLabelsUI();populateHighlightFilterUI();}, noteTypeOptions:()=>[...noteTypes,{id:'uncategorized',label:'Uncategorized'}], translation:()=>state.translation, open:async (b,c,v)=>{setMainTab("reader");state.book=b;populateChapters();await openChapter(b,c);let row=state.verses.find(x=>x.verse===v);if(row){selectVerse(row);document.querySelector(`[data-key="${b}|${c}|${v}"]`)?.scrollIntoView({block:"center"});}}});
     journey.refreshReadShading();
     initialReadProgress = {};
     $("nl-nav").hidden=false;

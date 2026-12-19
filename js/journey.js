@@ -194,12 +194,16 @@ export async function initJourney(ctx) {
         if(mode==='plan'){clearTimeout(idleTimer);return;}
         clearTimeout(idleTimer);
         idleTimer = setTimeout(() => {
-            if (!el.querySelector('.nl-actions:focus-visible, .nl-actions :focus-visible') && !document.querySelector('dialog[open]'))
-                el.classList.add('controls-idle');
+            if(!el.isConnected || page!=='scroll')return;
+            if (el.querySelector('.nl-actions :focus-visible, .nl-scroll-top :focus') || document.querySelector('dialog[open]') || !$('settingsModal').hidden) {
+                wakeControls();
+                return;
+            }
+            el.classList.add('controls-idle');
         }, 3500);
     }
     ;
-    for (const event of ['pointermove', 'pointerdown', 'touchstart', 'wheel', 'keydown', 'focusin'])
+    for (const event of ['pointermove', 'pointerdown', 'touchstart', 'wheel', 'keydown', 'focusin', 'focusout'])
         root.addEventListener(event, wakeControls, { passive: true });
     Object.assign(s.prefs, { spacing: 1.65, weight: 400, accent: '#d5b477' });
     const save = () => {
@@ -443,6 +447,8 @@ export async function initJourney(ctx) {
         token++;
         current = null;
         document.body.classList.toggle('nl-bible', p === 'bible');
+        document.body.classList.toggle('nl-scroll-page', p === 'scroll');
+        clearTimeout(idleTimer);
         root.hidden = p === 'bible';
         if (p === 'journey')
             journeyView = 'overview';
@@ -473,7 +479,7 @@ export async function initJourney(ctx) {
         let x = stats(), d = today(), n = Object.keys(d.refs).length, next = A.find(a => a.cat === 'Streaks' && !s.earned[a.id]), active = plans.find(p => !isComingSoon(p) && s.plans[p.id] && s.plans[p.id].done.length < p.days.length);
         root.innerHTML = `<div class="nl-wrap">${head('', 'Welcome back.', 'A new day. A new opportunity in the Word.')}${renderStreakCard({count, best:s.best, todayRead:n, goal:d.goal, done:d.done,
             motion:s.prefs.streakMotion !== false
-        })}<section class="nl-hero" style="--journey-image:url('${esc(new URL(`./assets/journey/day-${String(dailyArtworkIndex()).padStart(2,'0')}.webp`,document.baseURI).href)}')"><div class="nl-eyebrow">CONTINUE YOUR JOURNEY</div><h2>Salvation Scroll</h2><p>Continue from ${esc(refs[s.position]?.replace(/\|(\d+)\|(\d+)/, ' $1:$2') || 'Genesis 1:1')} · ${esc(ctx.translation())}</p>${btn('Continue reading →', 'continue', 'primary')}</section><div class="nl-grid two"><section class="nl-card"><small>BIBLE JOURNEY</small><h2>${(100 * Object.keys(s.cycle).length / refs.length).toFixed(1)}%</h2>${bar(Object.keys(s.cycle).length, refs.length)}${btn('Explore journey', 'journey')}</section><section class="nl-card"><small>ACHIEVEMENTS</small><h2>${Object.keys(s.earned).length} / ${A.length}</h2>${bar(Object.keys(s.earned).length, A.length)}${btn('View collection', 'achievements')}</section></div>${dailyCard()}${active ? `<section class="nl-card nl-plan-cover" style="--plan-image:url(./${esc(active.artwork)})"><small>ACTIVE PLAN</small><h2>${esc(active.title)}</h2>${planSummary(active)}${btn('Continue plan', 'resume:' + active.id, 'primary')}</section>` : `<section class="nl-card"><h2>Find Scripture for your season.</h2>${btn('Explore reading plans', 'plans')}</section>`}${next ? `<section class="nl-card"><small>NEXT STREAK MILESTONE</small><h3>${next.name}</h3>${bar(s.best, next.target)}<p>${s.best} / ${next.target} days</p></section>` : ''}<p class="nl-muted">Your progress celebrates reading habits, not your standing with God.</p></div>`;
+        })}<section class="nl-hero" style="--journey-image:url('${esc(new URL(`./assets/journey/day-${String(dailyArtworkIndex()).padStart(2,'0')}.webp`,document.baseURI).href)}')"><div class="nl-eyebrow">CONTINUE YOUR JOURNEY</div><h2>Salvation Scroll</h2><p>Continue from ${esc(refs[s.position]?.replace(/\|(\d+)\|(\d+)/, ' $1:$2') || 'Genesis 1:1')} · ${esc(ctx.translation())}</p>${btn('Continue reading →', 'continue', 'primary')}</section><section class="nl-card nl-home-library"><h2>My Bible</h2><div class="nl-home-shortcuts">${[['notes','Notes','notes'],['bookmarks','Saved','heart'],['highlights','Highlights','highlight'],['study','Study','book']].map(([target,label,symbol])=>`<button type="button" class="nl-home-shortcut" data-action="bible-tab:${target}">${symbol==='heart'?'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"/></svg>':symbol==='highlight'?'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 15 9-9 3 3-9 9H9zM9 15l-5 5h5M3 22h18"/></svg>':icon(symbol)}<span>${label}</span></button>`).join('')}</div></section><div class="nl-grid two"><section class="nl-card"><small>BIBLE JOURNEY</small><h2>${(100 * Object.keys(s.cycle).length / refs.length).toFixed(1)}%</h2>${bar(Object.keys(s.cycle).length, refs.length)}${btn('Explore journey', 'journey')}</section><section class="nl-card"><small>ACHIEVEMENTS</small><h2>${Object.keys(s.earned).length} / ${A.length}</h2>${bar(Object.keys(s.earned).length, A.length)}${btn('View collection', 'achievements')}</section></div>${dailyCard()}${active ? `<section class="nl-card nl-plan-cover" style="--plan-image:url(./${esc(active.artwork)})"><small>ACTIVE PLAN</small><h2>${esc(active.title)}</h2>${planSummary(active)}${btn('Continue plan', 'resume:' + active.id, 'primary')}</section>` : `<section class="nl-card"><h2>Find Scripture for your season.</h2>${btn('Explore reading plans', 'plans')}</section>`}${next ? `<section class="nl-card"><small>NEXT STREAK MILESTONE</small><h3>${next.name}</h3>${bar(s.best, next.target)}<p>${s.best} / ${next.target} days</p></section>` : ''}<p class="nl-muted">Your progress celebrates reading habits, not your standing with God.</p></div>`;
     }
     const dailyRefs = ['Psalms|119|105', 'John|14|27', 'Philippians|4|13', 'Psalms|46|10', 'Matthew|11|28', 'Isaiah|41|10', 'Romans|8|1', 'Proverbs|3|5', 'Psalms|118|24', 'Romans|8|28', 'John|3|16', 'Psalms|23|1', 'James|1|5', 'Hebrews|11|1'];
     function dailyRef() {
@@ -810,7 +816,7 @@ export async function initJourney(ctx) {
     const buildBackupPayload = async () => ({
         format: 'nightlamp-2',
         backupVersion: 2,
-        appVersion: '2.8.4',
+        appVersion: '2.8.5',
         createdAt: new Date().toISOString(),
         origin: location.origin,
         readerPosition: ctx.readerPosition?.(),
@@ -979,6 +985,14 @@ export async function initJourney(ctx) {
         if (a.startsWith('earned-tab:')) {
             earnedFilter = a.split(':')[1];
             journey();
+            return;
+        }
+        if (a.startsWith('bible-tab:')) {
+            const target=a.slice(10);
+            if(['notes','bookmarks','highlights','study'].includes(target)){
+                show('bible',false);
+                ctx.openBibleTab?.(target);
+            }
             return;
         }
         if (a === 'continue') {

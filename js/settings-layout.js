@@ -2,16 +2,17 @@ export function renderReadingSettings(p,esc,btn){
  const sel=(k,options)=>`<select data-pref="${k}">${options.map(([v,l])=>`<option value="${esc(v)}" ${String(p[k])===String(v)?'selected':''}>${l}</option>`).join('')}</select>`;
  const toggle=(k,label,description='')=>`<label class="nl-switch-row"><span class="nl-setting-copy"><strong>${label}</strong>${description?`<small>${description}</small>`:''}</span><input type="checkbox" role="switch" class="nl-switch" aria-label="${label}" data-pref="${k}" ${p[k]?'checked':''}></label>`;
  return `
- <section class="nl-card nl-settings" data-settings-section="reading"><h2>Look &amp; feel</h2>
+ <section class="nl-card nl-settings" data-settings-section="appearance"><h2>Look &amp; feel</h2>
  <label>Theme ${sel('theme',['nightlamp','midnight','amoled','sepia','light','forest','dark'].map(v=>[v,v[0].toUpperCase()+v.slice(1)]))}</label>
  <label>Font ${sel('font',[['Georgia','Classic serif'],['Arial','Modern sans-serif'],['monospace','Monospace'],['Verdana','Accessible sans-serif']])}</label>
  <div id="nl-preview" class="nl-scroll ${esc(p.theme)}"><div class="nl-verse"><small>READING PREVIEW</small><div class="nl-scripture">Thy word is a lamp unto my feet, and a light unto my path.</div></div></div>
  <label>Bible text size <output id="nl-bible-size">${p.bibleSize}px</output><input aria-label="Bible text size" type="range" min="12" max="26" value="${p.bibleSize}" data-pref="bibleSize"></label>
  <div id="nl-bible-preview" class="nl-bible-preview">¹ In the beginning God created the heaven and the earth.</div>
  <label>Scroll text size <output id="nl-size">${p.size}px</output><input aria-label="Scroll text size" type="range" min="16" max="32" value="${p.size}" data-pref="size"></label>
+ </section><section class="nl-card nl-settings" data-settings-section="reading"><h2>Reading preferences</h2>
  ${toggle('redLetters','Words of Jesus in red','Available where the translation includes red-letter annotations.')}
  ${toggle('numbers','Verse numbers','Show verse numbers in Bible and Scroll.')}</section>
- <details class="nl-card nl-settings" data-settings-section="reading"><summary>Scroll preferences</summary>
+ <details class="nl-card nl-settings" data-settings-section="reading" open><summary>Scroll preferences</summary>
  <label>Text alignment ${sel('align',[['center','Centered'],['left','Left']])}</label><label>Verse transitions ${sel('motion',[['instant','Instant'],['smooth','Smooth'],['fade','Fade']])}</label>
  ${toggle('hide','Dim Scroll controls','Keep controls subtle until you interact.')}${btn('Reset appearance','reset-prefs')}</details>
  <section class="nl-card nl-settings nl-quiet-feature" data-settings-section="quiet"><div class="nl-settings-kicker">A LITTLE LESS. A LITTLE CALMER.</div><h2>Just you and the Word.</h2>

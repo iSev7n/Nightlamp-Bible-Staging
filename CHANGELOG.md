@@ -1,3 +1,10 @@
+# 2.8.5 — Reading space and organized settings (Staging)
+
+- My Bible combines Notes, Saved and Highlights with direct Home shortcuts; Study stays separate.
+- Removed the app header from Reader and Scroll, tightened the existing circular Reader toolbar, and made the Scroll mode/progress row fade away after inactivity.
+- Organized Settings into dedicated subpages, including updates, version-by-version release notes, offline resources, recovery and licenses.
+- Existing data, artwork, themes, native widgets, translation library, atlas and offline behavior retained.
+
 # 2.8.4 — Unified offline dictionary and update progress (Staging)
 
 - Integrated Open English WordNet 2025 and Webster 1913 historical meanings with the existing Tyndale Bible Dictionary.

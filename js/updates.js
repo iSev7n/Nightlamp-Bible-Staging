@@ -71,7 +71,7 @@ export function setupUpdates(reg, { flush, backup, lastBackup, safetyBackup, las
   if (!host) return;
 
   host.innerHTML = `
-    <section class="nl-update-panel" aria-labelledby="nl-update-heading">
+    <section class="nl-update-panel" data-settings-view="software" aria-labelledby="nl-update-heading">
       <div class="nl-update-head">
         <div class="nl-update-brand">
           <span class="nl-update-kicker">SOFTWARE</span>
@@ -90,10 +90,6 @@ export function setupUpdates(reg, { flush, backup, lastBackup, safetyBackup, las
       <p id="nl-update-status" class="nl-update-status" role="status" aria-live="polite">Checking the release channel…</p>
       ${progressMarkup()}
       <p id="nl-update-checked" class="nl-update-footnote">Automatic checks run on launch, reconnect, resume and periodically while Nightlamp is open.</p>
-      <details class="nl-release-notes" id="nl-release-notes" open>
-        <summary>Release notes <span id="nl-release-notes-version">2.8.4</span></summary>
-        <ul id="nl-release-notes-list"><li>Loading release notes…</li></ul>
-      </details>
       <p id="nl-notification-status" class="nl-update-footnote" role="status">Device notifications are optional.</p>
       <div class="nl-update-actions">
         <button class="nl-button" id="nl-check-update" type="button">Check now</button>
@@ -103,7 +99,13 @@ export function setupUpdates(reg, { flush, backup, lastBackup, safetyBackup, las
         <button class="nl-button" id="nl-repair-cache" type="button">Repair app files</button>
       </div>
     </section>
-    <section class="nl-data-panel" aria-labelledby="nl-data-heading">
+    <section class="nl-card nl-settings" data-settings-view="release-notes">
+      <details class="nl-release-notes" id="nl-release-notes" open>
+        <summary>Latest release <span id="nl-release-notes-version">2.8.5</span></summary>
+        <ul id="nl-release-notes-list"><li>Loading release notes…</li></ul>
+      </details>
+    </section>
+    <section class="nl-data-panel" data-settings-view="recovery" aria-labelledby="nl-data-heading">
       <div class="nl-data-head">
         <span class="nl-data-icon" aria-hidden="true">⌂</span>
         <div><span class="nl-update-kicker">YOUR READING DATA</span><h4 id="nl-data-heading">Local-first data protection</h4></div>
@@ -118,9 +120,11 @@ export function setupUpdates(reg, { flush, backup, lastBackup, safetyBackup, las
         <button class="nl-button" id="nl-update-import" type="button">Import backup</button>
         <button class="nl-button" id="nl-update-safety-export" type="button">Download safety copy</button>
       </div>
+      <p id="nl-recovery-feedback" class="nl-update-footnote" role="status"></p>
       <p class="nl-update-footnote">Before restoring a backup, Nightlamp saves a local safety snapshot of the current device. Restore still requires your confirmation.</p>
     </section>`;
 
+  document.dispatchEvent(new Event("nl-update-settings-rendered"));
   const $ = id => document.getElementById(id);
   const status = $('nl-update-status'), available = $('nl-available'), install = $('nl-install-update');
   const checkBtn = $('nl-check-update'), repair = $('nl-repair-cache'), exportBtn = $('nl-update-export');
@@ -383,8 +387,8 @@ export function setupUpdates(reg, { flush, backup, lastBackup, safetyBackup, las
   async function doSafetyBackup() {
     if (!safetyBackup) return;
     setBusy(true);
-    try { await safetyBackup(); feedback('Your local safety copy has been downloaded.'); }
-    catch (error) { feedback(error.message); }
+    try { await safetyBackup(); $('nl-recovery-feedback').textContent='Your local safety copy has been downloaded.'; }
+    catch (error) { $('nl-recovery-feedback').textContent=error.message; }
     finally { setBusy(false); }
   }
   async function apply() {
