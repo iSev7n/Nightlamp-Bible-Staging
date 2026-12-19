@@ -2,7 +2,7 @@
  * sw.js - safer install + GET-only runtime caching
  */
 
-const VERSION = "2.8.8";
+const VERSION = "2.8.9";
 const WORKER_URL = new URL(self.location?.href || self.registration.scope);
 const SCOPE_PATH = new URL(self.registration.scope).pathname;
 const CHANNEL = "staging";

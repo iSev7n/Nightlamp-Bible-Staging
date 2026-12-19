@@ -2,7 +2,7 @@ import { openStudyLibrary } from './study-library.js';
 import { streakEvolution, renderStreakCard } from './streak-evolution.js';
 import { lifetimeCompletion } from './reading-activity.js';
 import { connectNativeWidget } from './native-widget.js';
-import {renderReadingSettings} from './settings-layout.js';
+import {renderReadingSettings,syncReadingTextSizes} from './settings-layout.js';
 import { ReaderPace, ReadingSession, readingSeconds, readingTarget, visibleVerse, dailyArtworkIndex } from './reading-session.js';
 import { isComingSoon, planTabMatches, comingSoonButton } from './plan-availability.js';
 import { attachScrollGesture } from './scroll-gesture.js';
@@ -710,8 +710,7 @@ export async function initJourney(ctx) {
         // the app's hand-authored theme colors when the device itself is in Dark mode.
         el.style.colorScheme = 'only light';
         document.dispatchEvent(new Event('nightlamp-theme-changed'));
-        el.style.setProperty('--reader-font-size', p.bibleSize + 'px');
-        el.style.setProperty('--verse-size', p.size + 'px');
+        syncReadingTextSizes(p);
         el.style.setProperty('--verse-font', p.font);
         el.style.setProperty('--verse-align', p.align);
         el.style.removeProperty('--accent');
@@ -720,7 +719,6 @@ export async function initJourney(ctx) {
         for (let node of document.querySelectorAll('.nl-scroll')) {
             node.classList.remove('nightlamp', 'midnight', 'amoled', 'sepia', 'light', 'forest', 'dark');
             node.classList.add(p.theme);
-            node.style.setProperty('--verse-size', p.size + 'px');
             node.style.setProperty('--verse-font', p.font);
             node.style.setProperty('--verse-align', p.align);
             node.style.setProperty('--verse-line', '1.65');
@@ -732,17 +730,7 @@ export async function initJourney(ctx) {
         let num = root.querySelector('.nl-scripture sup');
         if (num)
             num.hidden = !p.numbers;
-        let out = $('nl-size');
-        if (out)
-            out.textContent = p.size + 'px';
-        let bo = $('nl-bible-size');
-        if (bo)
-            bo.textContent = p.bibleSize + 'px';
-        let bp = $('nl-bible-preview');
-        if (bp) {
-            bp.style.fontSize = p.bibleSize + 'px';
-            bp.style.fontFamily = p.font;
-        }
+
     }
     function settings() {
         let p = s.prefs;
@@ -751,7 +739,7 @@ export async function initJourney(ctx) {
         refreshSettingsMenu();
         document.dispatchEvent(new Event("nl-backup-rendered"));
     }
-    function changePref(el) {
+    function changePref(el, live = false) {
         let k = el.dataset.pref, v = el.type === 'checkbox' ? el.checked : ['size', 'bibleSize', 'goal', 'achievementVolume', 'completionVolume'].includes(k) ? Number(el.value) : el.value;
         if (k === 'size' || k === 'bibleSize') {
             let [lo, hi, def] = k === 'size' ? [16, 32, 28] : [12, 26, 18];
@@ -779,6 +767,11 @@ export async function initJourney(ctx) {
         }
         if (['completionSound','completionVolume'].includes(k) && !v) stopCompletionSound();
         if ((k === 'achievementSound' || k === 'animations' || k === 'achievementVolume') && !v) stopAchievementSound({ achievementOnly: true });
+        if (k === 'size' || k === 'bibleSize') {
+            syncReadingTextSizes(s.prefs);
+            if (!live) save();
+            return;
+        }
         applyAppearance();
         if (k === 'streakMotion' && page === 'home') home();
         save();
@@ -816,7 +809,7 @@ export async function initJourney(ctx) {
     const buildBackupPayload = async () => ({
         format: 'nightlamp-2',
         backupVersion: 2,
-        appVersion: '2.8.8',
+        appVersion: '2.8.9',
         createdAt: new Date().toISOString(),
         origin: location.origin,
         readerPosition: ctx.readerPosition?.(),
@@ -1196,7 +1189,7 @@ export async function initJourney(ctx) {
             return;
         }
         if (['size', 'bibleSize'].includes(e.target.dataset.pref))
-            changePref(e.target);
+            changePref(e.target, true);
         if (e.target.dataset.pref === 'achievementVolume') $('nl-achievement-volume').textContent = `${e.target.value}%`;
         if (e.target.dataset.pref === 'completionVolume') $('nl-completion-volume').textContent = `${e.target.value}%`;
     });
@@ -1279,7 +1272,7 @@ export async function initJourney(ctx) {
     $('nl-settings-content').addEventListener('change', onChange);
     $('nl-settings-content').addEventListener('input', e => {
         if (['size', 'bibleSize'].includes(e.target.dataset.pref))
-            changePref(e.target);
+            changePref(e.target, true);
         if (e.target.dataset.pref === 'achievementVolume') $('nl-achievement-volume').textContent = `${e.target.value}%`;
         if (e.target.dataset.pref === 'completionVolume') $('nl-completion-volume').textContent = `${e.target.value}%`;
     });

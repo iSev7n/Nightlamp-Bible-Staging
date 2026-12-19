@@ -1,12 +1,11 @@
 {
-  "version": "2.8.8",
+  "version": "2.8.9",
   "channel": "staging",
-  "title": "Reliable dropdowns and animated updates",
+  "title": "Live reading-size previews",
   "publishedAt": "2026-12-19",
   "notes": [
-    "Fixed the themed dropdown interaction using real button targets, including dynamic Study, Settings, Scroll and Geography menus.",
-    "Updates quietly prepare in Software updates. The consent prompt offers Install now or Later.",
-    "When you choose Install now, the original Nightlamp icon fills with two translucent animated water waves using measured update progress. Completion is confirmed before it fades and reloads.",
-    "All themes, artwork, Scripture, offline resources, personal reading data and staging isolation are preserved."
+    "Bible and Scroll font sliders now update separate live previews at their actual reading sizes.",
+    "Both sliders stay above the preview cards so resizing does not move the controls.",
+    "Reading preferences save when the slider is released; existing theme, update animation and local reading data are preserved."
   ]
 }

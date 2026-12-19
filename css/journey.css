@@ -1249,9 +1249,15 @@ body.nl-quiet #nl-settings-menu [data-settings-page='goals'],body.nl-quiet #nl-s
 #settingsModal details[open]>summary{margin-bottom:16px}
 #settingsModal .nl-settings .nl-muted{font-size:13px;line-height:1.6}
 #settingsModal #nl-preview{border-radius:12px;margin:12px 0;background:var(--nl-bg);border:1px solid var(--nl-border)}
-#settingsModal #nl-preview .nl-scripture{font-size:20px;line-height:1.5}
+#settingsModal #nl-preview .nl-scripture{font-size:var(--verse-size,28px);line-height:var(--verse-line,1.65)}
 #settingsModal #nl-preview small{font:9px/1.4 system-ui;letter-spacing:.14em;color:var(--nl-muted)}
-#settingsModal .nl-bible-preview{font-size:var(--reader-font-size);margin:2px 0 10px}
+#settingsModal .nl-size-previews{display:grid;gap:10px;margin-top:12px}
+#settingsModal .nl-size-previews #nl-preview{margin:0;max-height:none;overflow:visible;min-width:0}
+#settingsModal .nl-size-preview-card{background:var(--nl-bg);border:1px solid var(--nl-border);border-radius:12px;min-width:0;padding:12px}
+#settingsModal .nl-size-preview-label{font:9px/1.4 system-ui;letter-spacing:.14em;color:var(--nl-muted);margin:4px 0 8px;text-align:center}
+#settingsModal .nl-bible-preview{font-size:var(--reader-font-size);margin:0;padding:4px;overflow-wrap:anywhere}
+#settingsModal .overlay-card:has([data-settings-section="appearance"]:not([hidden])){height:min(760px,calc(100dvh - 32px))!important}
+#settingsModal .overlay-body:has([data-settings-section="appearance"]:not([hidden])){overflow-anchor:none;flex:1}
 @media(max-width:420px){#settingsModal .overlay-head{padding:14px}#settingsModal .overlay-body{padding:16px 12px}#settingsModal .nl-card{padding:15px}#settingsModal .nl-settings-link{padding:12px;gap:10px}#settingsModal .nl-settings-symbol{width:32px;height:32px;flex-basis:32px}}
 @media(prefers-reduced-motion:reduce){#settingsModal input.nl-switch,#settingsModal input.nl-switch::before{transition:none}}
 @media(forced-colors:active){#settingsModal input.nl-switch{forced-color-adjust:none;background:Canvas;border-color:ButtonText}#settingsModal input.nl-switch::before{background:ButtonText}#settingsModal input.nl-switch:checked{background:Highlight}#settingsModal input.nl-switch:checked::before{background:HighlightText}}

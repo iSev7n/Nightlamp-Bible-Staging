@@ -1,3 +1,10 @@
+# 2.8.9 — Live reading-size previews (Staging)
+
+- Both font-size sliders stay together above the preview cards.
+- Bible and Scroll previews independently show the actual selected font size; Scroll no longer has a fixed 20px preview.
+- Live resizing updates typography without repeating theme or widget events; committed slider changes are saved.
+- Existing size limits, seven themes, update consent and personal data retained.
+
 # 2.8.8 — Reliable dropdowns and animated updates (Staging)
 
 - Replace native select touch interception with real, accessible button targets over all original single-select controls.
