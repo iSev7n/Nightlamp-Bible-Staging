@@ -1,3 +1,10 @@
+# 2.8.7 — Unified themed dropdowns (Staging)
+
+- Replaced native dropdown popups throughout Nightlamp with one compact, theme-aware choice picker.
+- Bible translations show short version codes, English and other-language groups, and a checkmark for the active version. No repeated language or download/import labels.
+- Long book lists and similar filters are searchable; long chapter or verse lists use a compact number grid. Existing dropdown values, keyboard access, and change handlers are retained.
+- All existing themes, Scripture, personal data, offline resources, and update behavior remain unchanged.
+
 # 2.8.6 — Scripture and quick translation switching (Staging)
 
 - Renamed Reader to Scripture and removed the branded header from every Bible tab to increase reading and study space.

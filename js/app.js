@@ -1,3 +1,4 @@
+import { setupSelectPickers } from './select-picker.js';
 import { APP_ENV } from './environment.js';
 import { normalizeReaderPosition, readReaderPosition, writeReaderPosition, visibleReaderPosition, restoreReaderPosition } from './reader-position.js';
 import { setupUpdates } from './updates.js';
@@ -709,31 +710,15 @@ function syncTranslationSelectors() {
   if ($("quickTranslationLabel")) $("quickTranslationLabel").textContent = state.translation;
   $("quickTranslationBox")?.setAttribute("aria-busy", String(translationSwitching));
 }
-async function refreshTranslationAvailability() {
-  // A cached XML file may still need importing; do not claim it is unavailable offline.
-  const local = new Map(await Promise.all(TRANSLATIONS.map(async t => {
-    try { return [t.id, await countStore(state.db,t.store()) > 0]; }
-    catch { return [t.id,null]; }
-  })));
-  for (const id of translationSelectors) {
-    const sel = $(id);
-    if (!sel) continue;
-    for (const option of sel.options) {
-      const meta = translationMeta(option.value);
-      option.textContent = meta.label + (local.get(meta.id) === false ? " · Download/import" : "");
-    }
-  }
-}
 function populateTranslationSelect() {
   const languages = [...new Set(TRANSLATIONS.map(t => t.language))];
   for (const id of translationSelectors) {
     const sel = $(id);
     if (!sel) continue;
-    sel.innerHTML = languages.map(language => `<optgroup label="${language}">${TRANSLATIONS.filter(t => t.language === language).map(t => `<option value="${t.id}">${t.label}</option>`).join("")}</optgroup>`).join("");
+    sel.innerHTML = languages.map(language => `<optgroup label="${language}">${TRANSLATIONS.filter(t => t.language === language).map(t => `<option value="${t.id}">${t.id}</option>`).join("")}</optgroup>`).join("");
     sel.addEventListener("change", () => requestTranslation(sel.value));
   }
   syncTranslationSelectors();
-  void refreshTranslationAvailability();
 }
 async function requestTranslation(next) {
   if (translationSwitching || next === state.translation || !TRANSLATIONS.some(t => t.id === next)) {
@@ -749,7 +734,6 @@ async function requestTranslation(next) {
   } finally {
     translationSwitching = false;
     syncTranslationSelectors();
-    void refreshTranslationAvailability();
   }
 }
 
@@ -1905,7 +1889,6 @@ async function init() {
 
   // Import the selected translation (KJV by default)
   await ensureTranslationImported(state.translation);
-  void refreshTranslationAvailability();
 
   // Appearance settings (accent + font size)
   await restoreAppearanceSettings();
@@ -1967,3 +1950,4 @@ init().then(() => {
 });
 
 setupDesign();
+setupSelectPickers();
