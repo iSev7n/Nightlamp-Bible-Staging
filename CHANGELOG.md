@@ -1,3 +1,10 @@
+# 2.8.6 — Scripture and quick translation switching (Staging)
+
+- Renamed Reader to Scripture and removed the branded header from every Bible tab to increase reading and study space.
+- Added a compact, language-grouped Bible translation selector beside Study with all 24 existing translations and first-use download/import indicators.
+- Translation switching synchronizes with Settings, preserves the current reader reference and selected verse when available, and retains the active Study passage, category and dictionary query.
+- Existing personal data, artwork, theme colors, offline resources and update notification behavior retained.
+
 # 2.8.5 — Reading space and organized settings (Staging)
 
 - My Bible combines Notes, Saved and Highlights with direct Home shortcuts; Study stays separate.

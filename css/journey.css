@@ -1798,8 +1798,8 @@ body.nl-quiet #nl-settings-menu [data-settings-page='goals'],body.nl-quiet #nl-s
 @media(prefers-reduced-motion:reduce){.nl-install-track i{transition:none}.nl-update-banner .nl-update-banner-icon{animation:none!important}}
 
 /* 2.8.5 — targeted reading-space and navigation refinements. */
-body.nl-bible.nl-reader-view .titlebar,body.nl-scroll-page .titlebar{display:none!important}
-body.nl-bible.nl-reader-view:not(.nl-quiet) .workbench{height:calc(100dvh - 66px)}
+body.nl-bible .titlebar,body.nl-scroll-page .titlebar{display:none!important}
+body.nl-bible:not(.nl-quiet) .workbench{height:calc(100dvh - 66px)}
 body.nl-scroll-page #nl-page{top:0}
 body.nl-bible .tabbar{padding-left:0;align-items:stretch}
 body.nl-bible .tabbar .tabbtn{flex:1 1 0;min-width:0;height:100%;padding-inline:6px}
@@ -1833,3 +1833,18 @@ body.nl-quiet .nl-collection-tabs{display:none!important}
 #panelBookmarks .chapnav{display:none!important}
 #panelNotes .chapnav .nav-left,#panelHighlights .chapnav .nav-left{display:none!important}
 #panelNotes .chapnav .nav-right,#panelHighlights .chapnav .nav-right{width:100%;justify-content:flex-start;flex-wrap:wrap}
+
+/* 2.8.6 — compact, native translation switch alongside all three Bible tabs. */
+body.nl-bible .tabbar{height:40px;flex-shrink:0;align-items:center;overflow:visible;padding:0;gap:0}
+.nl-bible-tabs{display:flex;align-items:stretch;flex:1 1 0;min-width:0;height:100%}
+body.nl-bible .nl-bible-tabs .tabbtn{flex:1 1 0;min-width:0;white-space:nowrap;padding-inline:4px;font-size:clamp(11px,3vw,13px)}
+.nl-translation-quick{position:relative;flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:4px;min-width:62px;max-width:108px;height:32px;box-sizing:border-box;padding:0 7px;margin:0 5px;border:1px solid var(--nl-border);border-radius:7px;background:var(--nl-bg);color:var(--nl-gold);font:650 12px system-ui;white-space:nowrap}
+.nl-translation-quick svg{flex:none;color:var(--nl-muted)}
+.nl-translation-quick select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font:inherit}
+.nl-translation-quick:focus-within{outline:2px solid var(--nl-gold);outline-offset:1px}
+.nl-translation-quick[aria-busy="true"]{opacity:.7}
+.nl-translation-quick[aria-busy="true"] svg{visibility:hidden}
+.nl-translation-quick[aria-busy="true"]::after{content:"";position:absolute;right:7px;width:10px;height:10px;border:1.5px solid var(--nl-border);border-top-color:var(--nl-gold);border-radius:50%;animation:nl-translation-spin .8s linear infinite}
+@keyframes nl-translation-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.nl-translation-quick[aria-busy="true"]::after{animation:none}}
+@media(max-width:359px){.nl-translation-quick{min-width:55px;max-width:91px;padding-inline:5px;margin-inline:3px;gap:2px;font-size:11px}.nl-translation-quick svg{width:11px}.nl-bible-tabs .tabbtn{padding-inline:2px}}

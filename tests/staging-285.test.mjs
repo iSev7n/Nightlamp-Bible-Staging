@@ -12,7 +12,7 @@ test('My Bible retains existing panels with independent Study and direct shortcu
 });
 test('Reader and Scroll use focused layout with theme-compatible controls',()=>{
  const css=read('css/journey.css'),journey=read('js/journey.js');
- assert.match(css,/body\.nl-bible\.nl-reader-view \.titlebar,body\.nl-scroll-page \.titlebar\{display:none!important\}/);
+ assert.match(css,/body\.nl-bible \.titlebar,body\.nl-scroll-page \.titlebar\{display:none!important\}/);
  assert.match(css,/\.controls-idle \.nl-scroll-top\{max-height:0;opacity:0;visibility:hidden/);
  assert.match(css,/\.nl-scroll:not\(\.nl-plan-reading\)/);
  assert.match(css,/justify-content:center;gap:clamp\(2px,1\.05vw,5px\)/);

@@ -54,7 +54,7 @@
       <img src="./assets/logo.png" alt="Nightlamp Bible" class="app-logo" />
       <div>
         <div class="apptitle-main">Nightlamp</div>
-        <div class="apptitle-sub">Offline Bible · 2.8.5 · STAGING</div>
+        <div class="apptitle-sub">Offline Bible · 2.8.6 · STAGING</div>
       </div>
     </div>
 
@@ -121,10 +121,17 @@
 
     <!-- Editor -->
     <section class="editor" aria-label="Editor">
-      <div class="tabbar" role="tablist" aria-label="Main tabs">
-        <button id="tabReader" class="tabbtn active" role="tab" aria-selected="true">Reader</button>
-        <button id="tabCollection" class="tabbtn" role="tab" aria-selected="false" aria-controls="collectionTabs">My Bible</button>
-        <button id="tabStudy" class="tabbtn" role="tab" aria-selected="false" aria-controls="panelStudy">Study</button>
+      <div class="tabbar">
+        <div class="nl-bible-tabs" role="tablist" aria-label="Main tabs">
+          <button id="tabReader" class="tabbtn active" role="tab" aria-selected="true" aria-controls="panelReader">Scripture</button>
+          <button id="tabCollection" class="tabbtn" role="tab" aria-selected="false" aria-controls="collectionTabs">My Bible</button>
+          <button id="tabStudy" class="tabbtn" role="tab" aria-selected="false" aria-controls="panelStudy">Study</button>
+        </div>
+        <div class="nl-translation-quick" id="quickTranslationBox">
+          <span id="quickTranslationLabel" aria-hidden="true">KJV</span>
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          <select id="quickTranslationSelect" aria-label="Bible translation" title="Change Bible translation" disabled></select>
+        </div>
       </div>
 
       <div id="collectionTabs" class="nl-collection-tabs" role="tablist" aria-label="My Bible" hidden>
@@ -134,7 +141,7 @@
       </div>
 
       <!-- READER PANEL -->
-      <section id="panelReader" class="panelpane">
+      <section id="panelReader" class="panelpane" role="tabpanel" aria-labelledby="tabReader">
         <div class="topselectors">
           <button id="topPrevBtn" class="btn nl-chapter-arrow" aria-label="Previous chapter" title="Previous chapter">‹</button>
           <select id="topBookSelect" class="input"></select>
@@ -335,13 +342,16 @@
             <img src="./assets/logo.png" alt="Nightlamp lantern and open Bible logo" width="64" height="64" loading="lazy">
             <div class="nl-about-copy">
               <span class="nl-about-eyebrow">OFFLINE SCRIPTURE &amp; STUDY</span>
-              <h3>Nightlamp Bible <span class="nl-about-version">2.8.5 · STAGING</span></h3>
+              <h3>Nightlamp Bible <span class="nl-about-version">2.8.6 · STAGING</span></h3>
               <p>Read, study and keep your journey close — even offline.</p>
             </div>
           </div>
         </section>
         <div id="nl-update-settings" hidden></div>
-        <section class="nl-card nl-settings nl-release-history" data-settings-view="release-notes" hidden><h2>Previous releases</h2><details class="nl-release-history-entry"><summary>2.8.4 — Unified offline dictionary and update progress (Staging)</summary><div class="nl-release-history-text">- Integrated Open English WordNet 2025 and Webster 1913 historical meanings with the existing Tyndale Bible Dictionary.
+        <section class="nl-card nl-settings nl-release-history" data-settings-view="release-notes" hidden><h2>Previous releases</h2><details class="nl-release-history-entry"><summary>2.8.5 — Reading space and organized settings (Staging)</summary><div class="nl-release-history-text">- My Bible combines Notes, Saved and Highlights with direct Home shortcuts; Study stays separate.
+- Removed the app header from Reader and Scroll, tightened the existing circular Reader toolbar, and made the Scroll mode/progress row fade away after inactivity.
+- Organized Settings into dedicated subpages, including updates, version-by-version release notes, offline resources, recovery and licenses.
+- Existing data, artwork, themes, native widgets, translation library, atlas and offline behavior retained.</div></details><details class="nl-release-history-entry"><summary>2.8.4 — Unified offline dictionary and update progress (Staging)</summary><div class="nl-release-history-text">- Integrated Open English WordNet 2025 and Webster 1913 historical meanings with the existing Tyndale Bible Dictionary.
 - Offline lexical lookups in Reader, Scroll and Study; source and license notices retained in Settings.
 - Real file-count download and cache installation progress.
 - Compact Reader toolbar with Share/Copy and no redundant Geography shortcut.</div></details><details class="nl-release-history-entry"><summary>2.8.3 — Detailed offline Scripture Geography (Staging)</summary><div class="nl-release-history-text">- Shared offline multi-resolution terrain, Joshua-era allotments, crisp coastline and rivers, improved gestures, scale and label placement.

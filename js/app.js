@@ -434,15 +434,23 @@ function wireMainTabs() {
   on("tabStudy", "click", () => setMainTab("study"));
 }
 
-function mountStudyPage() {
+function mountStudyPage(preserveStudy=false) {
   const mount = $("studyLibraryMain");
   if (!mount) return;
   const selected = state.selected || state.verses[0];
   const key = `${state.translation}|${state.book}|${state.chapter}|${selected?.verse || 1}`;
   if (mount.dataset.reference === key && mount.firstElementChild) return;
+  const previous=preserveStudy?{
+    book:mount.querySelector('.sl-book-select')?.selectedOptions[0]?.textContent,
+    chapter:Number(mount.querySelector('[aria-label="Chapter"]')?.value),
+    verse:Number(mount.querySelector('[aria-label="Verse"]')?.value),
+    mode:mount.querySelector('.sl-tabs [aria-pressed="true"]')?.dataset.mode,
+    query:mount.querySelector('[aria-label="Dictionary search"]')?.value
+  }:null;
   mount.dataset.reference = key;
-  openStudyLibrary({book:state.book, chapter:state.chapter, verse:selected?.verse || 1,
-    translation:state.translation, text:selected?.text || "",
+  openStudyLibrary({book:previous?.book||state.book, chapter:previous?.chapter||state.chapter, verse:previous?.verse||selected?.verse||1,
+    mode:previous?.mode,query:previous?.query,
+    translation:state.translation, text:preserveStudy?"":selected?.text || "",
     getChapter:(book,chapter)=>getChapterOffline(state.db,state.translation,book,chapter),
     openVerse:async (b,c,v)=>{setMainTab("reader");state.book=b;populateChapters();await openChapter(b,c);let row=state.verses.find(x=>x.verse===v);if(row){selectVerse(row);document.querySelector(`[data-key="${b}|${c}|${v}"]`)?.scrollIntoView({block:"center"});}},
     getText:async (book, chapter, verse) => {
@@ -691,24 +699,58 @@ async function updateBottomBarForTranslation() {
   }
 }
 
+const translationSelectors = ["translationSelect", "quickTranslationSelect"];
+let translationSwitching = false;
+function syncTranslationSelectors() {
+  for (const id of translationSelectors) {
+    const sel = $(id);
+    if (sel) { sel.value = state.translation; sel.disabled = translationSwitching; }
+  }
+  if ($("quickTranslationLabel")) $("quickTranslationLabel").textContent = state.translation;
+  $("quickTranslationBox")?.setAttribute("aria-busy", String(translationSwitching));
+}
+async function refreshTranslationAvailability() {
+  // A cached XML file may still need importing; do not claim it is unavailable offline.
+  const local = new Map(await Promise.all(TRANSLATIONS.map(async t => {
+    try { return [t.id, await countStore(state.db,t.store()) > 0]; }
+    catch { return [t.id,null]; }
+  })));
+  for (const id of translationSelectors) {
+    const sel = $(id);
+    if (!sel) continue;
+    for (const option of sel.options) {
+      const meta = translationMeta(option.value);
+      option.textContent = meta.label + (local.get(meta.id) === false ? " · Download/import" : "");
+    }
+  }
+}
 function populateTranslationSelect() {
-  const sel = $("translationSelect");
-  if (!sel) return;
-
   const languages = [...new Set(TRANSLATIONS.map(t => t.language))];
-  sel.innerHTML = languages.map(language => `<optgroup label="${language}">${TRANSLATIONS.filter(t => t.language === language).map(t => `<option value="${t.id}">${t.label}</option>`).join("")}</optgroup>`).join("");
-
-  sel.value = state.translation;
-
-  sel.addEventListener("change", async () => {
-    sel.disabled = true;
-    try { await setTranslation(sel.value); }
-    catch (error) {
-      console.error(error);
-      sel.value = state.translation;
-      dialog?.show({title: "Translation unavailable", message: "Connect to the internet to download this Bible, or try again. Your study data is unchanged."});
-    } finally { sel.disabled = false; }
-  });
+  for (const id of translationSelectors) {
+    const sel = $(id);
+    if (!sel) continue;
+    sel.innerHTML = languages.map(language => `<optgroup label="${language}">${TRANSLATIONS.filter(t => t.language === language).map(t => `<option value="${t.id}">${t.label}</option>`).join("")}</optgroup>`).join("");
+    sel.addEventListener("change", () => requestTranslation(sel.value));
+  }
+  syncTranslationSelectors();
+  void refreshTranslationAvailability();
+}
+async function requestTranslation(next) {
+  if (translationSwitching || next === state.translation || !TRANSLATIONS.some(t => t.id === next)) {
+    syncTranslationSelectors(); return;
+  }
+  translationSwitching = true;
+  syncTranslationSelectors();
+  try {
+    await setTranslation(next);
+  } catch (error) {
+    console.error(error);
+    dialog?.show({title: "Translation unavailable", message: "Connect to the internet to download this Bible, or try again. Your study data is unchanged."});
+  } finally {
+    translationSwitching = false;
+    syncTranslationSelectors();
+    void refreshTranslationAvailability();
+  }
 }
 
 const speechTranslations = new Set(["KJV", "ESV", "NIV", "AMP", "AMPC", "ASV", "CSB", "ENGRV", "GNT", "KJVA", "NASB", "NLT", "WEB"]);
@@ -721,11 +763,12 @@ async function ensureTranslationImported(translationId) {
   if (count > 0 && (!annotated || await loadSetting(state.db,migrationKey))) return;
   const loading = $("nl-launch-status");
   if (loading) loading.textContent = `Preparing ${meta.id} Scripture…`;
-  else dialog?.show({ title: "Importing", message: `Updating ${meta.id} Scripture...` });
+  else dialog?.show({ title: "Preparing Scripture", message: `Downloading or importing ${meta.id} for offline reading…` });
   try {
     await importBibleFromXML(meta.xml + (annotated ? `?speech=${speechRevision}` : ""), storeName, n => {
       const message = `Importing ${meta.id}… ${n.toLocaleString()} verses`;
       if (loading) loading.textContent = message;
+      else if ($("dialogMsg")) $("dialogMsg").textContent = message;
       else toast(message);
     });
     if (annotated) await saveSetting(state.db,migrationKey,true);
@@ -751,24 +794,29 @@ function setTranslationHint() {
 }
 
 async function setTranslation(t) {
-  const position=captureReaderPosition();
+  closeInlineHighlight();
+  await waitInlineSave();
   audio.stop();
   await ensureTranslationImported(t);
-  state.translation = t;
+  const position=captureReaderPosition();
+  const selectedKey=state.selectedKey;
   await saveSetting(state.db, "translation", t);
+  state.translation = t;
 
   // Legacy tabs (if they exist in older HTML)
   if ($("tabKJV")) $("tabKJV").setAttribute("aria-selected", t === "KJV" ? "true" : "false");
   if ($("tabNIV")) $("tabNIV").setAttribute("aria-selected", t === "NIV" ? "true" : "false");
 
-  if ($("translationSelect")) $("translationSelect").value = t;
+  syncTranslationSelectors();
 
   setTranslationHint();
 
   await updateBottomBarForTranslation();
   await openChapter(state.book, state.chapter,false,position);
+  const selected=state.verses.find(v=>`${v.book}|${v.chapter}|${v.verse}`===selectedKey);
+  if(selected && !state.selectedKey)selectVerse(selected);
   journey?.translationChanged();
-  if (!$("panelStudy").hidden) { $("studyLibraryMain").dataset.reference = ""; mountStudyPage(); }
+  if (!$("panelStudy").hidden) { $("studyLibraryMain").dataset.reference = ""; mountStudyPage(true); }
   if (!$("panelNotes").hidden) await refreshNotesListInto($("notesListMain"));
   if (!$("panelBookmarks").hidden) await renderVerseBookmarksOnlyInto($("bookmarksListMain"));
   if (!$("panelHighlights").hidden) await renderHighlightsOnlyInto($("highlightsListMain"));
@@ -794,8 +842,8 @@ function setupSettings() {
   // Old translation tab support
   const hasOldTabs = !!$("tabKJV") || !!$("tabNIV");
   if (hasOldTabs) {
-    if ($("tabKJV")) $("tabKJV").addEventListener("click", async () => setTranslation("KJV"));
-    if ($("tabNIV")) $("tabNIV").addEventListener("click", async () => setTranslation("NIV"));
+    if ($("tabKJV")) $("tabKJV").addEventListener("click", async () => requestTranslation("KJV"));
+    if ($("tabNIV")) $("tabNIV").addEventListener("click", async () => requestTranslation("NIV"));
   }
 
   if ($("themeVariantSelect")) {
@@ -1857,6 +1905,7 @@ async function init() {
 
   // Import the selected translation (KJV by default)
   await ensureTranslationImported(state.translation);
+  void refreshTranslationAvailability();
 
   // Appearance settings (accent + font size)
   await restoreAppearanceSettings();
