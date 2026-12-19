@@ -1,12 +1,12 @@
 {
-  "version": "2.8.3",
+  "version": "2.8.4",
   "channel": "staging",
-  "title": "Detailed offline Scripture Geography",
+  "title": "Unified offline dictionary and update progress",
   "publishedAt": "2026-12-19",
   "notes": [
-    "124 offline terrain tiles generated from real elevation data at three scales.",
-    "Biblical Territories replaces Land Cover: schematic Joshua-era tribal allotments with Scripture references.",
-    "High-detail modern water outlines, improved Parchment and Outline, pinch zoom, selected-place focus and label collision management.",
-    "Shared layers in passage geography and Atlas. Existing reading data, themes and navigation preserved."
+    "Unified English WordNet, historical Webster and existing Tyndale dictionary, available offline in English Reader, Scroll and Study.",
+    "Separate real download and verified cache installation file-count progress, with verification and restart states.",
+    "Reader toolbar removes standalone Copy and Geography icons; Share offers Copy or native Share. Geography remains in Study and Scroll.",
+    "Existing data, themes, navigation and 2.8.3 map layers preserved."
   ]
 }

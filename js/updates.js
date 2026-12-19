@@ -43,6 +43,29 @@ export async function waitForController(serviceWorker, version, { timeout = 3000
   throw Error('Activation not confirmed. Close other Nightlamp windows and retry.');
 }
 
+// Separate, file-count based progress for each stage. No estimates or timer-driven percentage.
+export function progressModel(p){
+ const percent=p.total>0?Math.max(0,Math.min(100,Math.floor(100*p.done/p.total))):null;
+ const labels={preparing:'Preparing update',downloading:'Downloading files',verifying:'Verifying files',installing:'Installing update',complete:'Update complete — Restart Nightlamp',error:'Update interrupted'};
+ const stage=p.stage;
+ return {label:(labels[stage]||'Preparing update')+(['downloading','installing'].includes(stage)&&percent!==null?' — '+percent+'%':''),download:stage==='downloading'?percent:['verifying','installing','complete'].includes(stage)?100:null,install:stage==='installing'?percent:stage==='complete'?100:null,count:['downloading','installing'].includes(stage)&&p.total>0?p.done+' / '+p.total+' files':'',active:['preparing','downloading','verifying','installing'].includes(stage)};
+}
+function progressMarkup(){
+ return '<div class="nl-install-progress" hidden><div class="nl-install-stage" role="status"></div><div class="nl-install-line"><span>Download</span><span data-percent="download">—</span></div><div class="nl-install-track" data-track="download" role="progressbar" aria-label="Download progress" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="nl-install-line"><span>Install</span><span data-percent="install">—</span></div><div class="nl-install-track" data-track="install" role="progressbar" aria-label="Installation progress" aria-valuemin="0" aria-valuemax="100"><i></i></div><small class="nl-install-count"></small></div>';
+}
+function paintProgress(host,p){
+ const model=progressModel(p);host.hidden=false;host.dataset.stage=p.stage;
+ host.querySelector('.nl-install-stage').textContent=model.label;
+ host.querySelector('.nl-install-count').textContent=model.count;
+ for(const kind of ['download','install']){
+  const value=model[kind],track=host.querySelector('[data-track="'+kind+'"]');
+  host.querySelector('[data-percent="'+kind+'"]').textContent=value===null?'—':value+'%';
+  if(value===null)track.removeAttribute('aria-valuenow');else track.setAttribute('aria-valuenow',value);
+  track.firstElementChild.style.width=(value??0)+'%';
+ }
+ return model;
+}
+
 export function setupUpdates(reg, { flush, backup, lastBackup, safetyBackup, lastSafetyBackup } = {}) {
   const host = document.getElementById('nl-update-settings');
   if (!host) return;
@@ -65,9 +88,10 @@ export function setupUpdates(reg, { flush, backup, lastBackup, safetyBackup, las
         <div class="nl-version-tile"><span>Latest release</span><strong id="nl-available">Checking…</strong></div>
       </div>
       <p id="nl-update-status" class="nl-update-status" role="status" aria-live="polite">Checking the release channel…</p>
+      ${progressMarkup()}
       <p id="nl-update-checked" class="nl-update-footnote">Automatic checks run on launch, reconnect, resume and periodically while Nightlamp is open.</p>
       <details class="nl-release-notes" id="nl-release-notes" open>
-        <summary>Release notes <span id="nl-release-notes-version">2.8.3</span></summary>
+        <summary>Release notes <span id="nl-release-notes-version">2.8.4</span></summary>
         <ul id="nl-release-notes-list"><li>Loading release notes…</li></ul>
       </details>
       <p id="nl-notification-status" class="nl-update-footnote" role="status">Device notifications are optional.</p>
@@ -108,14 +132,16 @@ export function setupUpdates(reg, { flush, backup, lastBackup, safetyBackup, las
   banner.setAttribute('role', 'region');
   banner.setAttribute('aria-label', 'Nightlamp software update');
   banner.innerHTML = `
-    <div class="nl-update-banner-head"><span class="nl-update-banner-icon" aria-hidden="true">✦</span>
+    <div class="nl-update-banner-head"><span class="nl-update-banner-icon" aria-hidden="true"><img src="./assets/logo.png" alt=""></span>
       <div><strong>Nightlamp update available</strong><small class="nl-update-banner-version"></small></div>
       <button type="button" class="nl-update-dismiss" data-update="later" aria-label="Dismiss update notice">×</button>
     </div>
     <p>A newer version is ready. Your reading data stays on this device.</p>
     <p data-update-status role="status" aria-live="polite"></p>
+    ${progressMarkup()}
     <div class="nl-update-banner-actions">
       <button class="nl-button primary" type="button" data-update="install">Update now</button>
+      <button class="nl-button primary" type="button" data-update="retry" hidden>Retry</button>
       <button class="nl-button" type="button" data-update="backup">Export backup</button>
       <button class="nl-button" type="button" data-update="later">Later</button>
     </div>`;
@@ -123,6 +149,25 @@ export function setupUpdates(reg, { flush, backup, lastBackup, safetyBackup, las
   const bannerStatus = banner.querySelector('[data-update-status]');
   const bannerInstall = banner.querySelector('[data-update="install"]');
   const bannerVersion = banner.querySelector('.nl-update-banner-version');
+  const retry= banner.querySelector('[data-update="retry"]'), progressHosts=[host.querySelector('.nl-install-progress'),banner.querySelector('.nl-install-progress')];
+  let progressWorker=null,lastSequence=0,progressStage=null,progressVersion=null;
+  function receiveProgress(p,worker){
+    if(!p||p.type!=='NL_UPDATE_PROGRESS'||p.channel!==APP_ENV||compareVersions(p.version,APP_VERSION)<=0)return;
+    if(worker&&worker!==reg?.installing&&worker!==reg?.waiting&&worker!==navigator.serviceWorker.controller&&worker!==progressWorker)return;
+    if(worker!==progressWorker){progressWorker=worker;lastSequence=0;}
+    if(p.sequence<=lastSequence)return;lastSequence=p.sequence;progressStage=p.stage;progressVersion=p.version;
+    const model=progressModel(p);for(const item of progressHosts)paintProgress(item,p);
+    bannerVersion.textContent='Version '+p.version;
+    banner.querySelector('.nl-update-banner-head strong').textContent='Nightlamp update';
+    banner.querySelector('.nl-update-banner-head + p').textContent='Your reading data stays on this device.';
+    banner.dataset.progress=p.stage;banner.hidden=dismissed===p.version;
+    bannerInstall.hidden=model.active||p.stage==='error'||p.stage==='complete';
+    retry.hidden=p.stage!=='error';
+    banner.querySelector('[data-update="backup"]').hidden=model.active;
+    if(model.active){install.hidden=true;setChip(model.label,'checking');feedback('');}
+    else if(p.stage==='error'){setChip('Retry needed','error');feedback(/quota|storage/i.test(p.error||'')?'Not enough browser storage to finish. Your current release is retained. Free device storage and retry.':'Update interrupted. Your reading data is safe. Retry when connected.');}
+    else {feedback('');offer();}
+  }
 
   let busy = false, checking = false, dismissed = null, readyVersion = null, readyChannel = null;
   let applying = false, lastCheck = 0;
@@ -245,13 +290,21 @@ export function setupUpdates(reg, { flush, backup, lastBackup, safetyBackup, las
       return;
     }
     if (!version || compareVersions(version, APP_VERSION) <= 0) return;
+    if(progressVersion!==version||progressStage!=='complete'){
+      try{const p=await workerRequest(worker,'GET_PROGRESS',1200);
+        if(p?.stage==='complete'&&p.version===version&&p.channel===APP_ENV){
+          progressStage='complete';progressVersion=version;for(const item of progressHosts)paintProgress(item,p);banner.dataset.progress='complete';
+        }
+      }catch{}
+    }
     readyVersion = version;
     readyChannel = workerInfo.channel;
     available.textContent = version;
     install.hidden = false;
-    install.textContent = bannerInstall.textContent = activated ? 'Restart Nightlamp' : 'Update now';
+    bannerInstall.hidden=false;retry.hidden=true;banner.querySelector('[data-update="backup"]').hidden=false;
+    install.textContent = bannerInstall.textContent = activated || progressStage==='complete' ? 'Restart Nightlamp' : 'Update now';
     setChip(activated ? 'Restart to finish' : 'Update ready', 'available');
-    feedback(activated ? `Version ${version} is active. Restart Nightlamp to finish.` : `Version ${version} is ready to install.`);
+    feedback(activated ? `Version ${version} is active. Restart Nightlamp to finish.` : progressStage==='complete'?'':`Version ${version} is ready to install.`);
     bannerVersion.textContent = `Version ${version}`;
     if (dismissed !== version) banner.hidden = false;
     notifyUpdate(version);
@@ -259,9 +312,13 @@ export function setupUpdates(reg, { flush, backup, lastBackup, safetyBackup, las
   }
   function watch(worker) {
     if (!worker) return;
+    if(worker!==progressWorker){progressWorker=worker;lastSequence=0;}
+    workerRequest(worker,'GET_PROGRESS',1800).then(p=>receiveProgress(p,worker)).catch(()=>{});
     worker.addEventListener('statechange', () => {
       if (worker.state === 'installed' || worker.state === 'activated') offer();
-      if (worker.state === 'redundant' && !reg.waiting) {
+      if (worker.state === 'redundant' && !reg.waiting && (readyVersion || (releaseMetadata && compareVersions(releaseMetadata.version,APP_VERSION)>0) || progressStage)) {
+        if(progressStage==='error')return;
+        progressStage='error';banner.dataset.progress='error';retry.hidden=false;bannerInstall.hidden=true;banner.hidden=false;
         setChip('Download failed', 'error');
         feedback('Update download failed. Your current version is still available. Retry when connected.');
       }
@@ -277,6 +334,7 @@ export function setupUpdates(reg, { flush, backup, lastBackup, safetyBackup, las
     checking = true;
     lastCheck = Date.now();
     if (manual) {
+      dismissed=null;
       setChip('Checking…', 'checking');
       feedback('Checking for updates…');
     }
@@ -293,10 +351,10 @@ export function setupUpdates(reg, { flush, backup, lastBackup, safetyBackup, las
         if (await offer()) return;
         await reg.update();
         if (await offer()) return;
-        if (reg.installing) {
+        if (reg.installing && !['preparing','downloading','verifying','installing'].includes(progressStage)) {
           setChip('Downloading…', 'checking');
           feedback('Downloading application files. Keep Nightlamp open.');
-        } else {
+        } else if(!reg.installing&&!reg.waiting) {
           setChip('Retry needed', 'error');
           feedback('No new worker is ready. Check again after deployment completes.');
         }
@@ -370,7 +428,7 @@ export function setupUpdates(reg, { flush, backup, lastBackup, safetyBackup, las
     } catch (error) {
       applying = false;
       setBusy(false);
-      bannerInstall.textContent = 'Retry update';
+      bannerInstall.hidden=false;bannerInstall.textContent = 'Retry update';
       setChip('Action needed', 'error');
       feedback('Update not completed: ' + error.message);
     }
@@ -417,9 +475,10 @@ export function setupUpdates(reg, { flush, backup, lastBackup, safetyBackup, las
   banner.onclick = event => {
     const action = event.target.closest('[data-update]')?.dataset.update;
     if (action === 'install') apply();
+    if (action === 'retry'){dismissed=null;check(true);}
     if (action === 'backup') doBackup();
     if (action === 'later') {
-      dismissed = readyVersion;
+      dismissed = progressVersion || readyVersion;
       banner.hidden = true;
     }
   };
@@ -430,6 +489,7 @@ export function setupUpdates(reg, { flush, backup, lastBackup, safetyBackup, las
     status.textContent = 'Service worker unavailable. Use HTTPS or localhost.';
     return;
   }
+  navigator.serviceWorker.addEventListener('message',event=>receiveProgress(event.data,event.source));
   reg.addEventListener('updatefound', () => watch(reg.installing));
   watch(reg.installing);
   offer();

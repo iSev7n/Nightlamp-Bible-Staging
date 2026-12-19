@@ -1,3 +1,10 @@
+# 2.8.4 — Unified offline dictionary and update progress (Staging)
+
+- Integrated Open English WordNet 2025 and Webster 1913 historical meanings with the existing Tyndale Bible Dictionary.
+- Offline lexical lookups in Reader, Scroll and Study; source and license notices retained in Settings.
+- Real file-count download and cache installation progress.
+- Compact Reader toolbar with Share/Copy and no redundant Geography shortcut.
+
 # 2.8.3 — Detailed offline Scripture Geography (Staging)
 
 - Shared offline multi-resolution terrain, Joshua-era allotments, crisp coastline and rivers, improved gestures, scale and label placement.

@@ -1763,3 +1763,36 @@ body.nl-quiet #nl-settings-menu [data-settings-page='goals'],body.nl-quiet #nl-s
 .geo-territories[hidden]{display:none!important}
 .atlas-wrap .atlas-map-caption{position:static;max-width:100%;padding:0 3px;background:transparent;color:var(--nl-muted);font-size:10px;line-height:1.4}
 @media(max-width:359px){.geo-layer{max-width:145px;font-size:11px}}
+
+/* Staging 2.8.4 — one compact dictionary, existing theme tokens. */
+.nl-dictionary-entry{min-width:0;padding:10px 0;border-bottom:1px solid var(--nl-border)}
+.nl-dictionary-entry:last-child{border-bottom:0}
+.nl-dictionary-entry h4{margin:0 0 5px;font-size:14px;color:var(--nl-gold);overflow-wrap:anywhere;text-transform:none}
+.nl-dictionary-sense{padding:5px 0;min-width:0}
+.nl-dictionary-sense small,.nl-dictionary-synonyms{display:block;color:var(--nl-muted);font-size:12px}
+.nl-quick-meaning .nl-dictionary-entry p,.nl-dictionary-section p{max-height:none;overflow:visible;line-height:1.5;margin:4px 0 8px;overflow-wrap:anywhere}
+.nl-dictionary-section{margin:7px 0;border:1px solid var(--nl-border);border-radius:10px;padding:8px 10px}
+.nl-dictionary-section summary{font-weight:650;font-size:13px;cursor:pointer;color:var(--nl-text)}
+.nl-dictionary-section[open] summary{margin-bottom:8px}
+.nl-dictionary-definitions>.nl-dictionary-sense+.nl-dictionary-sense,.nl-dictionary-definitions>p+p{border-top:1px solid var(--nl-border);padding-top:8px}
+.nl-reader-share{max-width:min(400px,calc(100% - 28px))}
+.nl-share-preview{white-space:pre-line;line-height:1.45;max-height:35vh;overflow:auto}
+.nl-share-actions{display:flex;gap:8px}
+.nl-share-actions button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px}
+.nl-share-actions button[hidden]{display:none}
+#panelReader .chapnav .nav-right{width:100%;justify-content:space-evenly;gap:4px}
+
+/* Theme-aware update status, actual download and install file counts. */
+.nl-update-banner-icon{padding:0;overflow:hidden}
+.nl-update-banner-icon img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.nl-install-progress{padding:12px 0 5px;display:grid;gap:6px;min-width:0}
+.nl-install-progress[hidden],.nl-update-banner button[hidden]{display:none!important}
+.nl-install-stage{font-size:14px;font-weight:750;color:var(--nl-text);margin-bottom:3px}
+.nl-install-line{display:flex;justify-content:space-between;gap:8px;color:var(--nl-muted);font-size:11px;font-weight:650;font-variant-numeric:tabular-nums}
+.nl-install-track{height:7px;border-radius:12px;overflow:hidden;background:color-mix(in srgb,var(--nl-text) 12%,var(--nl-panel))}
+.nl-install-track i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,color-mix(in srgb,var(--nl-gold) 75%,var(--nl-text)),var(--nl-gold));box-shadow:0 0 9px color-mix(in srgb,var(--nl-gold) 60%,transparent);transition:width .22s ease}
+.nl-install-count{color:var(--nl-muted);font-size:11px;text-align:right;min-height:1em}
+.nl-install-progress[data-stage="verifying"] .nl-install-track[data-track="download"] i{opacity:.8}
+.nl-update-banner[data-progress="preparing"] .nl-update-banner-icon,.nl-update-banner[data-progress="verifying"] .nl-update-banner-icon{animation:nl-update-pulse 1.8s ease-in-out infinite}
+@keyframes nl-update-pulse{50%{box-shadow:0 0 16px var(--nl-gold);opacity:.75}}
+@media(prefers-reduced-motion:reduce){.nl-install-track i{transition:none}.nl-update-banner .nl-update-banner-icon{animation:none!important}}

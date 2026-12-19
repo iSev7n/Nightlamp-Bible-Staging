@@ -17,10 +17,10 @@ test('curated journey references resolve to actual place records and canonical v
  }
  }
 });
-test('geography is reachable from all three reading surfaces',()=>{
+test('geography remains reachable from Study and Scroll, not Reader toolbar',()=>{
  const text=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
- assert.match(text('index.html'),/id="verseMapBtn"/);
- assert.match(text('js/app.js'),/verseMapBtn.*Geography/);
+ assert.doesNotMatch(text('index.html'),/id="verseMapBtn"/);
+ assert.doesNotMatch(text('js/app.js'),/verseMapBtn/);
  assert.match(text('js/journey.js'),/a === 'geography'/);
  assert.match(text('js/study-library.js'),/renderGeography\(content/);
 });

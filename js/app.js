@@ -3,7 +3,7 @@ import { normalizeReaderPosition, readReaderPosition, writeReaderPosition, visib
 import { setupUpdates } from './updates.js';
 import { audio, audioDefaults, setupAudio } from './audio.js';
 import { setupSettingsMenu, showSettingsPage } from './settings-menu.js';
-import { timestampLabel, highlightDate, shareVerse, speakVerse, markSpeech } from './refinement.js';
+import { timestampLabel, highlightDate, shareReaderVerse, speakVerse, markSpeech } from './refinement.js';
 import {openStudyLibrary, setupStudyLibrary, renderPassageNotes} from "./study-library.js";
 import { setupCredits } from './source-credits.js';
 import { setupOriginalLanguage, openOriginalStudio } from './original-language.js';
@@ -1449,7 +1449,7 @@ async function upsertSelectedStyle(patch) {
  * ============================================================================= */
 
 function setupVerseToolbar() {
-  on('verseShareBtn','click',()=>{if(ensureSelected())shareVerse(state.selected,state.translation,toast);});
+  on('verseShareBtn','click',()=>{if(ensureSelected())shareReaderVerse(state.selected,state.translation,toast);});
   on('verseListenBtn','click',()=>{const s=audio.session;if(s?.reader&&s.status!=='complete'&&(!state.selected||s.rows[s.index].verse===state.selected.verse)){audio.toggle();return;}if(ensureSelected())startReaderAudio(state.selected);});
   on("boldBtn", "click", async () => {
     if (!ensureSelected()) return;
@@ -1474,7 +1474,6 @@ function setupVerseToolbar() {
 
   on("noteBtn", "click", openNoteModalForSelected);
   on("verseHelpBtn", "click", openDiveDeeperForSelected);
-  on("verseMapBtn", "click",()=>{const v=state.selected||state.verses[0];if(v)openStudyLibrary({...v,mode:"Geography",translation:state.translation,getChapter:(book,chapter)=>getChapterOffline(state.db,state.translation,book,chapter),openVerse:async(b,c,n)=>{setMainTab("reader");state.book=b;populateChapters();await openChapter(b,c);const r=state.verses.find(x=>x.verse===n);if(r){selectVerse(r);document.querySelector(`[data-key="${b}|${c}|${n}"]`)?.scrollIntoView({block:"center"});}}});});
 
   // Legacy ID support if present
   on("helpBtn", "click", openDiveDeeperForSelected);
@@ -1791,25 +1790,6 @@ function setupSearch() {
 }
 
 /* =============================================================================
- * 25) QUICK TOOLS (Bookmark chapter, Copy chapter)
- * ============================================================================= */
-
-function setupQuickActions() {
-
-  on("copyBtn", "click", async () => {
-    if(!ensureSelected())return;
-    const v=state.selected;
-
-    try {
-      await navigator.clipboard.writeText(`${v.text} — ${v.book} ${v.chapter}:${v.verse} (${state.translation})`);
-      toast("Copied verse.");
-    } catch {
-      popupMessage("Copy Failed", "Clipboard permission was blocked by the browser.");
-    }
-  });
-}
-
-/* =============================================================================
  * 26) BOOT
  * ============================================================================= */
 
@@ -1886,7 +1866,6 @@ async function init() {
   setupNotesPanel();
   setupBookmarksPanel();
   setupSearch();
-  setupQuickActions();
 
   await updateBottomBarForTranslation();
 
