@@ -1,12 +1,12 @@
 {
-  "version": "2.8.2",
+  "version": "2.8.3",
   "channel": "staging",
-  "title": "Scripture Geography refinement",
-  "publishedAt": "2026-12-18",
+  "title": "Detailed offline Scripture Geography",
+  "publishedAt": "2026-12-19",
   "notes": [
-    "Compact Study navigation and consistently sized Atlas actions.",
-    "1,285 source-specific place records with 8,742 indexed place\u2013verse associations.",
-    "Ruth story maps and related Scripture; exact verse references replace free-text name guesses.",
-    "Preserves existing storage, map layers, themes and staging widget isolation."
+    "124 offline terrain tiles generated from real elevation data at three scales.",
+    "Biblical Territories replaces Land Cover: schematic Joshua-era tribal allotments with Scripture references.",
+    "High-detail modern water outlines, improved Parchment and Outline, pinch zoom, selected-place focus and label collision management.",
+    "Shared layers in passage geography and Atlas. Existing reading data, themes and navigation preserved."
   ]
 }

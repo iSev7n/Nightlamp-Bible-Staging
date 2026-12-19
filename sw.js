@@ -2,7 +2,7 @@
  * sw.js - safer install + GET-only runtime caching
  */
 
-const VERSION = "2.8.2";
+const VERSION = "2.8.3";
 const WORKER_URL = new URL(self.location?.href || self.registration.scope);
 const SCOPE_PATH = new URL(self.registration.scope).pathname;
 const CHANNEL = "staging";
@@ -55,7 +55,12 @@ const PRECACHE = [
   "./data/atlas/places.json",
   "./data/atlas/world.json",
   "./assets/maps/terrain.webp",
-  "./assets/maps/land-cover.webp",
+  "./js/map-engine.js",
+  "./data/atlas/map-vectors.json",
+  "./data/atlas/territories-joshua.json",
+  "./data/atlas/territories-source.svg",
+  "./data/atlas/TERRITORIES-LICENSE.md",
+  "./assets/maps/detail-index.json",
   "./assets/maps/parchment.webp",
   "./js/source-credits.js",
   "./js/db.js",
@@ -126,6 +131,19 @@ async function fetchRelease() {
     const response = await fetch(new Request(url, {cache:'reload'}));
     if (!response.ok) throw Error(`Download failed: ${url.pathname}`);
     results.push([url.href, response]);
+  }
+  // Bundle all three offline terrain resolutions, with a bounded network batch.
+  const terrainIndex=results.find(([url])=>new URL(url).pathname.endsWith('/assets/maps/detail-index.json'));
+  const tiles=await terrainIndex[1].clone().json();
+  if(!Array.isArray(tiles)||!tiles.length||tiles.some(t=>!/^assets\/maps\/detail\/\d+-\d+-\d+\.webp$/.test(t.file))) throw Error('Invalid terrain index');
+  for(let i=0;i<tiles.length;i+=12){
+    const batch=await Promise.all(tiles.slice(i,i+12).map(async t=>{
+      const url=new URL(t.file,self.registration.scope);
+      const response=await fetch(new Request(url,{cache:'reload'}));
+      if(!response.ok)throw Error('Terrain download failed: '+t.file);
+      return [url.href,response];
+    }));
+    results.push(...batch);
   }
   // Verify the actual application shell and runtime, not just release metadata.
   for (const [url, response] of results) {

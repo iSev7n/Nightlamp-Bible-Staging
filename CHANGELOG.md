@@ -1,3 +1,8 @@
+# 2.8.3 — Detailed offline Scripture Geography (Staging)
+
+- Shared offline multi-resolution terrain, Joshua-era allotments, crisp coastline and rivers, improved gestures, scale and label placement.
+- Existing Scripture location index retained. Production untouched.
+
 # 2.8.2 — Scripture Geography refinement (Staging)
 
 - Compact Study header and tabs; bounded Atlas/Geography SVG controls.

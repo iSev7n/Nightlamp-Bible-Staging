@@ -1,4 +1,5 @@
 import {icon} from './design-system.js';
+import {MAP_LAYERS,loadMapData,loadMapLayer,saveMapLayer,renderBasemap,makeLabeler,contextLabels,scaleBar,layerCaption,attachMapGestures,clampZoom,longitudeFactor} from './map-engine.js';
 import {loadReferencePlaces,chapterReferences,relatedReferences,refText,isRegion,inRegionalMap} from './geography-references.js';
 let packPromise;
 const getPack=()=>packPromise??=Promise.all(['places','names','eponyms','world'].map(async f=>{const r=await fetch('./data/atlas/'+f+'.json');if(!r.ok)throw Error('Atlas data unavailable');return r.json()}));
@@ -10,10 +11,10 @@ function row(title,subtitle,fn,ic='pin'){const b=elt('button','atlas-row');b.typ
 function link(label,url){const a=elt('a','',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a}
 export async function renderAtlas(host,context){
  const wrap=elt('section','atlas-wrap');host.replaceChildren(wrap);wrap.append(elt('p','atlas-muted','Loading Biblical Atlas…'));
- let data,referencePlaces;try{[data,referencePlaces]=await Promise.all([getPack(),loadReferencePlaces()])}catch(e){wrap.textContent=e.message;return}
+ let data,referencePlaces,mapData;try{[data,referencePlaces,mapData]=await Promise.all([getPack(),loadReferencePlaces(),loadMapData()])}catch(e){wrap.textContent=e.message;return}
  if(!wrap.isConnected)return;
  const [,names,tribes,world]=data;const places=referencePlaces;const passagePlaces=chapterReferences(places,context.book,context.chapter);
- let mode='map',query='',selected=passagePlaces.find(x=>x.refs.some(r=>r[2]===context.verse))?.p||passagePlaces[0]?.p||places.find(p=>p.n==='Jerusalem'),ci=0,center=[35.05,32.35],zoom=128,limit=40,activeName=null,activeTribe=null,draw=()=>{};
+ let mode='map',query='',selected=passagePlaces.find(x=>x.refs.some(r=>r[2]===context.verse))?.p||passagePlaces[0]?.p||places.find(p=>p.n==='Jerusalem'),ci=0,center=[35.05,32.35],zoom=128,limit=40,activeName=null,activeTribe=null,draw=()=>{},layer=loadMapLayer();
  wrap.replaceChildren();host.scrollTop=0;if(inRegionalMap(selected?.c[0]))center=[selected.c[0][1],selected.c[0][2]];
  if(context.back){const back=btn('Passage geography',context.back,'back');back.classList.add('atlas-back');wrap.append(back)}
  const heading=elt('div','atlas-title');heading.innerHTML=icon('atlas');const h=elt('div');h.append(elt('h2','','Biblical Atlas'),elt('p','atlas-muted','Places, names and tribes'));heading.append(h);
@@ -34,25 +35,20 @@ export async function renderAtlas(host,context){
   const filtered=places.filter(p=>!query||[p.n,p.sourceName,p.id,...p.c.map(c=>c[0])].some(v=>v.toLowerCase().includes(query)));
   if(mode==='map'){
    if(query&&filtered.length&&!filtered.includes(selected)){selected=filtered[0];ci=0;if(inRegionalMap(selected.c[0]))center=[selected.c[0][1],selected.c[0][2]]}
-   const map=elt('div','atlas-map'),canvas=elt('canvas'),controls=elt('div','atlas-map-controls'),caption=elt('div','atlas-map-caption','Modern coastline · Tap a marker · Drag to pan');map.append(canvas,controls,caption);body.append(map);
-   const zoomBy=a=>{zoom=Math.max(12,Math.min(2200,zoom*a));draw()};const ctrl=(label,ic,fn)=>{const b=btn('',fn,ic);b.setAttribute('aria-label',label);b.title=label;return b};controls.append(ctrl('Zoom in','plus',()=>zoomBy(1.4)),ctrl('Zoom out','minus',()=>zoomBy(.714)),ctrl('Center on selected location','locate',()=>{center=inRegionalMap(selected?.c[ci])?[selected.c[ci][1],selected.c[ci][2]]:[35.05,32.35];zoom=128;draw()}));
-   let hits=[],drag=null;const g=canvas.getContext('2d');
+   const mapHead=elt('div','geo-maphead');const layerSelect=elt('select','geo-layer');layerSelect.setAttribute('aria-label','Atlas map layer');for(const [k,n] of Object.entries(MAP_LAYERS)){const o=elt('option','',n);o.value=k;layerSelect.append(o)}layerSelect.value=layer;layerSelect.onchange=()=>{layer=layerSelect.value;saveMapLayer(layer);territoryDetails.hidden=layer!=='territories';draw()};mapHead.append(elt('strong','','Atlas map'),layerSelect);body.append(mapHead);
+   const map=elt('div','atlas-map'),canvas=elt('canvas'),controls=elt('div','atlas-map-controls'),caption=elt('div','atlas-map-caption','Modern coastline · Tap a marker · Drag to pan');map.append(canvas,controls);body.append(map,caption);const territoryDetails=elt('details','geo-references geo-territories');territoryDetails.hidden=layer!=='territories';territoryDetails.append(elt('summary','','Tribal allotments · Joshua 13–19'));const tlist=elt('div','geo-ref-list');for(const t of mapData.territories.territories){const ch=Number(t.reference.match(/Joshua (\d+)/)?.[1]||13),v=Number(t.reference.match(/:(\d+)/)?.[1]||1);tlist.append(btn(t.name+' · '+t.reference,()=>context.openVerse?context.openVerse('Joshua',ch,v):context.navigate?.('Joshua',ch,v)))}territoryDetails.append(tlist,elt('p','atlas-muted','Approximate allotments, not historical proof of control.'));body.append(territoryDetails);
+   const zoomBy=a=>{zoom=clampZoom(zoom*a);draw()};const ctrl=(label,ic,fn)=>{const b=btn('',fn,ic);b.setAttribute('aria-label',label);b.title=label;return b};controls.append(ctrl('Zoom in','plus',()=>zoomBy(1.4)),ctrl('Zoom out','minus',()=>zoomBy(.714)),ctrl('Center on selected location','locate',()=>{center=inRegionalMap(selected?.c[ci])?[selected.c[ci][1],selected.c[ci][2]]:[35.05,32.35];zoom=128;draw()}));
+   let hits=[];const g=canvas.getContext('2d');
    draw=()=>{if(!canvas.isConnected)return;const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(devicePixelRatio||1,2);canvas.width=w*dpr;canvas.height=h*dpr;g.setTransform(dpr,0,0,dpr,0,0);
-    const project=(x,y)=>[w/2+(x-center[0])*zoom*.85,h/2-(y-center[1])*zoom];g.fillStyle='#344f65';g.fillRect(0,0,w,h);
-    function path(coords,fill,stroke,width=1){if(!coords.length)return;g.beginPath();for(let i=0;i<coords.length;i++){const [x,y]=project(...coords[i]);i?g.lineTo(x,y):g.moveTo(x,y)}if(fill){g.closePath();g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=width;g.stroke()}}
-    for(const p of world.land)path(p,'#a0a486','#c5c7a8');for(const p of world.lakes)path(p,'#40677a','#7298a3');for(const p of world.rivers)path(p,null,'#648293',1);
-    function water(x,y,t){const [a,b]=project(x,y);g.fillStyle='#d2e5ec';g.font='italic 11px Georgia';g.fillText(t,a,b)}
-    water(33.4,32.5,'Mediterranean Sea');water(35.75,32.78,'Sea of Galilee');water(35.7,31.53,'Dead Sea');
-    hits=[];let occupied=new Set();
-    function marker(p,index,chosen){const c=p.c[index];if(!inRegionalMap(c))return;const [x,y]=project(c[1],c[2]);if(x<3||x>w-3||y<4||y>h-4)return;const cell=Math.floor(x/22)+','+Math.floor(y/22);if(!chosen&&occupied.has(cell))return;occupied.add(cell);hits.push({x,y,p,index});g.beginPath();g.arc(x,y,chosen?7:3.5,0,Math.PI*2);g.fillStyle=chosen?'#ffe1a4':index>0?'#566d62':'#d2ad6e';g.fill();g.strokeStyle='#35483c';g.lineWidth=1.4;g.stroke();if(chosen||query||zoom>250){g.font=(chosen?'bold 12px':'10px')+' system-ui';const label=chosen?p.n:index?c[0]:p.n;g.lineWidth=3;g.strokeStyle='#35483c';const a=Math.max(3,Math.min(x+9,w-g.measureText(label).width-4));g.strokeText(label,a,y-8);g.fillStyle='#fff9ea';g.fillText(label,a,y-8)}}
+    const factor=longitudeFactor(center[1]);const project=(x,y)=>[w/2+(x-center[0])*zoom*factor,h/2-(y-center[1])*zoom];const level=renderBasemap(g,mapData,layer,center,zoom,w,h,project,draw);caption.textContent=layerCaption(layer,level,zoom);
+    hits=[];let occupied=new Set();const labels=[];
+    function marker(p,index,chosen){const c=p.c[index];if(!inRegionalMap(c))return;const [x,y]=project(c[1],c[2]);if(x<3||x>w-3||y<4||y>h-4)return;const cell=Math.floor(x/22)+','+Math.floor(y/22);if(!chosen&&occupied.has(cell))return;occupied.add(cell);hits.push({x,y,p,index});g.beginPath();g.arc(x,y,chosen?7:3.5,0,Math.PI*2);g.fillStyle=chosen?'#ffe1a4':index>0?'#566d62':'#d2ad6e';g.fill();g.strokeStyle='#35483c';g.lineWidth=1.4;g.stroke();if(chosen||query||zoom>250)labels.push({name:chosen?p.n:index?c[0]:p.n,x,y,chosen})}
+
     if(selected&&filtered.includes(selected))marker(selected,ci,true);
     filtered.forEach(p=>{if(p!==selected)marker(p,0,false)});
-    if(selected&&filtered.includes(selected))selected.c.forEach((_,i)=>{if(i!==ci)marker(selected,i,false)});
+    if(selected&&filtered.includes(selected))selected.c.forEach((_,i)=>{if(i!==ci)marker(selected,i,false)});const label=makeLabeler(g,w,h);for(const p of labels)label(p.name,p.x,p.y,{selected:p.chosen});contextLabels(label,mapData,layer,zoom,project);scaleBar(g,zoom,w,h);
    };
-   canvas.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,c:[...center],moved:false};canvas.setPointerCapture(e.pointerId)};
-   canvas.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4){drag.moved=true;center=[Math.max(-10,Math.min(67,drag.c[0]-dx/(zoom*.85))),Math.max(6,Math.min(54,drag.c[1]+dy/zoom))];draw()}};
-   canvas.onpointerup=e=>{if(!drag)return;const moved=drag.moved;drag=null;if(moved)return;const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;const hit=hits.map(a=>({...a,d:Math.hypot(a.x-x,a.y-y)})).filter(a=>a.d<16).sort((a,b)=>a.d-b.d)[0];if(hit){selected=hit.p;ci=hit.index;render()}};
-   canvas.onpointercancel=()=>drag=null;canvas.onwheel=e=>{e.preventDefault();zoomBy(e.deltaY<0?1.12:.89)};
+   attachMapGestures(canvas,{getView:()=>({center,scale:zoom}),setView:v=>{center=v.center;zoom=v.scale;draw()},onTap:(x,y)=>{const hit=hits.map(a=>({...a,d:Math.hypot(a.x-x,a.y-y)})).filter(a=>a.d<16).sort((a,b)=>a.d-b.d)[0];if(hit){selected=hit.p;ci=hit.index;render()}}});
    requestAnimationFrame(draw);
    if(filtered.length&&selected&&filtered.includes(selected)){const p=selected,c=p.c[ci];const detail=elt('section','atlas-card');detail.append(elt('div','nl-eyebrow',p.types.join(' · ')||'Place'),elt('h2','',p.n),line('Scripture references',String(p.refs.length)));
     if(c)detail.append(line(isRegion(p)?'Representative point':'Proposed site',c[0]),line('Coordinates',c[2].toFixed(4)+'°, '+c[1].toFixed(4)+'°'),elt('p','atlas-muted',isRegion(p)?'Shows the general area, not an ancient boundary or precise event location.':c[3]?'Leading source proposal; not necessarily certain.':'Alternative proposal.'));

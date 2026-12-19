@@ -1,6 +1,6 @@
-# Nightlamp Bible – Staging 2.8.2
+# Nightlamp Bible – Staging 2.8.3
 
-**Staging only.** [Geography testing guide](docs/STAGING-2.8.2.md). [Launch staging](https://isev7n.github.io/Nightlamp-Bible-Staging/).
+**Staging only.** [Geography testing guide](docs/STAGING-2.8.3.md). [Launch staging](https://isev7n.github.io/Nightlamp-Bible-Staging/).
 
 ## 2.7.25 — TWA widget bridge and Android companion support
 

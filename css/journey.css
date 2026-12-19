@@ -1755,3 +1755,11 @@ body.nl-quiet #nl-settings-menu [data-settings-page='goals'],body.nl-quiet #nl-s
 .geo-references>button{margin-top:5px!important}
 .geo-demo select{padding:6px;font-size:12px}
 @media(min-width:850px){.geo-area{grid-template-columns:1.25fr 1fr}.geo-mapcard{grid-row:span 2}}
+
+/* 2.8.3 shared map sizing and uncluttered territory details. */
+.geo-layer{max-width:165px;min-width:0}
+.geo-maphead>strong{white-space:nowrap}
+.geo-territories{margin:0 9px 8px}
+.geo-territories[hidden]{display:none!important}
+.atlas-wrap .atlas-map-caption{position:static;max-width:100%;padding:0 3px;background:transparent;color:var(--nl-muted);font-size:10px;line-height:1.4}
+@media(max-width:359px){.geo-layer{max-width:145px;font-size:11px}}
