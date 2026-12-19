@@ -1,3 +1,10 @@
+# 2.8.8 — Reliable dropdowns and animated updates (Staging)
+
+- Replace native select touch interception with real, accessible button targets over all original single-select controls.
+- Background update preparation stays in Software updates; consent prompt offers Install now or Later.
+- Approved two-wave translucent Nightlamp icon animation uses measured progress, verifies activation, then fades before reload.
+- Preserve existing themes, offline content and local user data.
+
 # 2.8.7 — Unified themed dropdowns (Staging)
 
 - Replaced native dropdown popups throughout Nightlamp with one compact, theme-aware choice picker.

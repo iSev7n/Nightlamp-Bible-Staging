@@ -30,8 +30,9 @@ export function commitPickerChoice(select,option){
  select.dispatchEvent(new Event('change',{bubbles:true}));
  return true;
 }
-let active=null,gesture=null,ready=false;
-function openPicker(select){
+let active=null,ready=false;
+const proxies=new WeakMap();
+function openPicker(select,trigger){
  if(active||!select.isConnected||select.disabled||select.multiple||select.size>1)return;
  const groups=pickerGroups(select);if(!groups.length)return;
  const translation=['quickTranslationSelect','translationSelect'].includes(select.id);
@@ -75,41 +76,65 @@ function openPicker(select){
   if(other.length){const grid=section('Other languages','nl-picker-languages');for(const g of other)for(const o of g.options)addOption(o,grid,true,g.label);}
  }else for(const g of groups){const list=section(g.label,numeric?'nl-picker-numeric':'');for(const o of g.options)addOption(o,list);}
  active=d;
- select.setAttribute('aria-expanded','true');
+ trigger.setAttribute('aria-expanded','true');
  d.addEventListener('close',()=>{
   if(active===d)active=null;
-  select.setAttribute('aria-expanded','false');
+  trigger.setAttribute('aria-expanded','false');
   d.remove();
-  if(select.isConnected&&!select.disabled)select.focus({preventScroll:true});
+  if(trigger.isConnected&&!trigger.disabled)trigger.focus({preventScroll:true});
  },{once:true});
  d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();}});
  document.body.append(d);
- d.showModal();
+ try{d.showModal();}catch(error){active=null;trigger.setAttribute('aria-expanded','false');d.remove();console.warn('Nightlamp picker could not open',error);}
  // Start with the selected option visible. The translation grid remains at its top.
  if(selectedButton&&!translation)selectedButton.scrollIntoView({block:'nearest'});
  if(selectedButton&&!selectedButton.disabled)selectedButton.focus({preventScroll:true});else close.focus({preventScroll:true});
 }
-function getSelect(event){
- const s=event.target?.closest?.('select');
- return s&&!s.disabled&&!s.multiple&&s.size<=1?s:null;
+// Native selects remain visible and own the value. A real HTML button is the
+// hit target (including on Android), so neither native picker nor pointer-cancel
+// interception can swallow a tap. The button shares the same layout box.
+function syncProxy(select,button){
+ const disabled=select.disabled||!select.options.length;
+ if(button.disabled!==disabled)button.disabled=disabled;
+ const label=pickerTitle(select)+': '+(select.selectedOptions[0]?.textContent.trim()||'Choose an option');
+ if(button.getAttribute('aria-label')!==label)button.setAttribute('aria-label',label);
+}
+function enhance(select){
+ if(proxies.has(select)||select.multiple||select.size>1||!select.isConnected)return;
+ const quick=select.id==='quickTranslationSelect';
+ const parent=select.parentElement;if(!parent)return;
+ const button=el('button','nl-select-trigger');button.type='button';
+ button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-expanded','false');
+ const wrap=quick?parent:el('span','nl-select-wrap');
+ if(!quick){parent.insertBefore(wrap,select);wrap.append(select);}
+ wrap.append(button);
+ select.classList.add('nl-picker-native');select.tabIndex=-1;select.setAttribute('aria-hidden','true');
+ proxies.set(select,button);
+ const sync=()=>syncProxy(select,button);
+ sync();
+ select.addEventListener('input',sync);select.addEventListener('change',sync);
+ button.addEventListener('focus',sync);
+ button.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();sync();if(!button.disabled)openPicker(select,button);});
+ button.addEventListener('keydown',event=>{if(['ArrowDown','ArrowUp','Home','End'].includes(event.key)){event.preventDefault();sync();if(!button.disabled)openPicker(select,button);}});
 }
 export function setupSelectPickers(){
  if(ready)return;ready=true;
- // Cancel native pointer activation before the operating system opens its picker.
- // Track movement so swiping past a dropdown does not unexpectedly open it.
- document.addEventListener('pointerdown',e=>{
-  const s=getSelect(e);if(!s||e.button!==0)return;
-  gesture={s,id:e.pointerId,x:e.clientX,y:e.clientY};e.preventDefault();
- },true);
- document.addEventListener('pointerup',e=>{
-  const g=gesture;gesture=null;if(!g||g.id!==e.pointerId)return;
-  if(Math.hypot(e.clientX-g.x,e.clientY-g.y)<12&&getSelect(e)===g.s){e.preventDefault();openPicker(g.s);}
- },true);
- document.addEventListener('pointercancel',()=>{gesture=null;},true);
- document.addEventListener('mousedown',e=>{if(getSelect(e))e.preventDefault();},true);
- document.addEventListener('click',e=>{const s=getSelect(e);if(s){e.preventDefault();openPicker(s);}},true);
- document.addEventListener('keydown',e=>{
-  const s=getSelect(e);if(!s||!['Enter',' ','ArrowDown','ArrowUp','Home','End'].includes(e.key))return;
-  e.preventDefault();openPicker(s);
- },true);
+ function scan(node){if(node.nodeType!==1)return;if(node.matches('select'))enhance(node);node.querySelectorAll('select').forEach(enhance);}
+ scan(document.documentElement);
+ // Handle dynamically rendered views and option lists, without replacing the
+ // actual source elements or observing every unrelated text change.
+ let syncQueued=false;
+ const observer=new MutationObserver(records=>{
+  for(const r of records){
+   const element=r.target.nodeType===1?r.target:r.target.parentElement;
+   const select=element?.closest('select');
+   if(select){enhance(select);const button=proxies.get(select);if(button)syncProxy(select,button);}
+   if(r.type==='childList')for(const node of r.addedNodes)scan(node);
+  }
+  if(active&&!active.isConnected)active=null;
+  // Programmatic .value assignments do not emit change events; after a render
+  // refresh accessible button names without altering the native visible values.
+  if(!syncQueued){syncQueued=true;requestAnimationFrame(()=>{syncQueued=false;for(const s of document.querySelectorAll('select.nl-picker-native')){const b=proxies.get(s);if(b)syncProxy(s,b);}});}
+ });
+ observer.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['disabled','selected','hidden','label'],characterData:true});
 }

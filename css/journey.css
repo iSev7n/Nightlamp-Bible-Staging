@@ -1878,3 +1878,49 @@ body.nl-bible .nl-bible-tabs .tabbtn{flex:1 1 0;min-width:0;white-space:nowrap;p
 
 .nl-picker-search{flex:none;box-sizing:border-box;margin:10px 12px 0;padding:9px 10px;min-width:0;border:1px solid var(--nl-border);border-radius:8px;background:var(--nl-bg);color:var(--nl-text);font:14px system-ui}
 .nl-picker-search:focus{outline:1px solid var(--nl-gold)}
+
+/* 2.8.8: real button hit targets, no native touch interception. */
+.nl-select-wrap{position:relative;display:inline-grid;grid-template-columns:minmax(0,1fr);min-width:0;max-width:100%;vertical-align:middle}
+.nl-select-wrap>select.nl-picker-native{grid-area:1/1;pointer-events:none;margin:0;max-width:100%;min-width:0}
+.nl-select-wrap:has(>select[hidden]){display:none!important}
+.nl-select-trigger{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:inherit!important;background:transparent!important;box-shadow:none!important;touch-action:manipulation;cursor:pointer;z-index:1}
+.nl-select-trigger:focus-visible{outline:2px solid var(--nl-gold)!important;outline-offset:1px}
+.nl-select-trigger:disabled{cursor:default;opacity:0}
+.nl-translation-quick select.nl-picker-native{pointer-events:none}
+.nl-select-wrap:has(>#topBookSelect){flex:1;min-width:0}
+.nl-select-wrap:has(>#topBookSelect)>select{width:100%}
+.nl-select-wrap:has(>#topChapterSelect){width:76px;flex:none}
+.nl-select-wrap:has(>.sl-book-select){flex:1 1 0;min-width:0}
+.nl-select-wrap:has(>.sl-number-select){flex:0 1 49px;width:49px;min-width:42px}
+.nl-select-wrap:has(>.sl-book-select)>select,.nl-select-wrap:has(>.sl-number-select)>select{width:100%}
+.nl-select-wrap:has(>.input),.geo-demo .nl-select-wrap,.geo-location .nl-select-wrap,.nl-ach-filterbox .nl-select-wrap,.nl-ol-ref .nl-select-wrap{width:100%}
+.nl-select-wrap:has(>#topChapterSelect){width:76px}
+.nl-select-wrap:has(>#hlFilterSelect){max-width:220px}
+#settingsModal .nl-settings .nl-select-wrap{max-width:65%}
+#settingsModal .nl-settings .nl-select-wrap>select{max-width:100%}
+.nl-scroll-top .nl-select-wrap{max-width:195px}
+.nl-ol-ref .nl-select-wrap>select,.nl-ach-filterbox .nl-select-wrap>select{width:100%}
+@media(max-width:340px){.nl-ol-studio .nl-ol-ref .nl-select-wrap{grid-column:1/-1}}
+
+/* 2.8.8 — approved two-wave icon updater. */
+.nl-update-banner{position:fixed;inset:auto;top:50%;left:50%;margin:0;transform:translate(-50%,-50%);width:min(400px,calc(100% - 32px));padding:20px;border:1px solid var(--nl-border);border-radius:20px;z-index:1600}
+.nl-update-banner::backdrop{background:#0d091cc7;backdrop-filter:blur(4px)}
+.nl-update-banner-head strong{font-size:18px}
+.nl-update-banner-head small{font-size:12px}
+.nl-update-banner p{font-size:14px}
+.nl-update-banner-actions{display:flex;gap:9px;margin-top:20px}
+.nl-update-banner-actions .nl-button{flex:1;min-height:42px;font-size:14px}
+.nl-update-water-dialog{border:0;padding:14px;background:transparent;color:var(--nl-text);overflow:visible;box-shadow:none;width:min(340px,calc(100vw - 32px));max-width:100%;margin:auto;text-align:center}
+.nl-update-water-dialog::backdrop{background:color-mix(in srgb,var(--nl-bg) 55%,#0009);backdrop-filter:blur(4px)}
+.nl-update-water-body{display:flex;flex-direction:column;align-items:center;color:var(--nl-text);gap:0}
+.nl-update-water-icon{position:relative;width:min(220px,65vw);aspect-ratio:1;overflow:hidden;border-radius:27%;box-shadow:0 8px 60px #1e103c90,0 0 0 1px #c4b8e155}
+.nl-update-water-icon>svg{width:100%;height:100%;display:block}
+.nl-water-percent{font-size:32px;font-weight:650;letter-spacing:-1px;font-variant-numeric:tabular-nums;margin:20px 0 0}
+.nl-water-stage{font-size:15px;margin:5px 0 12px;max-width:100%;overflow-wrap:anywhere}
+.nl-water-check{position:absolute;bottom:8px;right:8px;display:grid;place-items:center;width:37px;height:37px;border-radius:50%;background:#f4efff;color:#20183d;opacity:0;transform:scale(.5);transition:opacity .25s,transform .25s}
+.nl-water-check svg{width:22px;height:22px}
+.nl-update-water-dialog.complete .nl-water-check{opacity:1;transform:scale(1)}
+.nl-update-water-dialog.fading{opacity:0;transition:opacity .26s}
+.nl-update-water-dialog.fading::backdrop{opacity:0;transition:opacity .26s}
+.nl-update-water-dialog [hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.nl-water-check,.nl-update-water-dialog.fading,.nl-update-water-dialog.fading::backdrop{transition:none}}

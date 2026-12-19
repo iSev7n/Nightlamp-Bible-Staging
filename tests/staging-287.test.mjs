@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {pickerGroups,optionUnavailable,commitPickerChoice,pickerTitle} from '../js/select-picker.js';
 const read=n=>readFileSync(new URL('../'+n,import.meta.url),'utf8');
-test('all app selects use common delegated pointer and keyboard picker, including dynamic controls',()=>{
+test('all app selects use common themed picker, including dynamic controls',()=>{
  const picker=read('js/select-picker.js'),app=read('js/app.js');
  assert.match(app,/setupSelectPickers\(\);/);
- assert.match(picker,/closest\?\.\('select'\)/);
- assert.match(picker,/pointerdown[\s\S]*?preventDefault/);
- assert.match(picker,/pointerup[\s\S]*?openPicker\(g.s\)/);
- assert.match(picker,/keydown[\s\S]*?openPicker\(s\)/);
+ assert.match(picker,/new MutationObserver/);
+ assert.match(picker,/el\('button','nl-select-trigger'\)/);
+ assert.match(picker,/openPicker\(select,button\)/);
+ assert.doesNotMatch(picker,/addEventListener\('pointerdown'/);
  assert.match(read('sw.js'),/"\.\/js\/select-picker.js"/);
  assert.match(app,/\$\{t.id\}<\/option>/);
  assert.doesNotMatch(app,/refreshTranslationAvailability/);
