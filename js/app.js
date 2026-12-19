@@ -434,6 +434,8 @@ function mountStudyPage() {
   mount.dataset.reference = key;
   openStudyLibrary({book:state.book, chapter:state.chapter, verse:selected?.verse || 1,
     translation:state.translation, text:selected?.text || "",
+    getChapter:(book,chapter)=>getChapterOffline(state.db,state.translation,book,chapter),
+    openVerse:async (b,c,v)=>{setMainTab("reader");state.book=b;populateChapters();await openChapter(b,c);let row=state.verses.find(x=>x.verse===v);if(row){selectVerse(row);document.querySelector(`[data-key="${b}|${c}|${v}"]`)?.scrollIntoView({block:"center"});}},
     getText:async (book, chapter, verse) => {
       const rows = await getChapterOffline(state.db, state.translation, book, chapter);
       return rows.find(row => Number(row.verse) === Number(verse))?.text || "";
@@ -1171,7 +1173,7 @@ function openDiveDeeperForSelected(){
   const libraryButton = document.createElement("button");
   libraryButton.className = "btn";
   libraryButton.textContent = "Study Library · Notes & Dictionary";
-  libraryButton.onclick = () => openStudyLibrary({...v,translation:state.translation});
+  libraryButton.onclick = () => openStudyLibrary({...v,translation:state.translation,getChapter:(b,c)=>getChapterOffline(state.db,state.translation,b,c)});
   const studyActions=document.createElement('div');studyActions.className='dive-actions';studyActions.append(libraryButton);
   const originalButton=document.createElement('button');originalButton.className='btn';originalButton.textContent='Original language';originalButton.onclick=()=>openOriginalStudio({...v,translation:state.translation,word:'',verseText:v.text});studyActions.append(originalButton);body.append(studyActions);
   const passage=document.createElement('div');passage.className='dive-passage';addCard('Passage studies',passage);renderPassageNotes(passage,v);
@@ -1472,6 +1474,7 @@ function setupVerseToolbar() {
 
   on("noteBtn", "click", openNoteModalForSelected);
   on("verseHelpBtn", "click", openDiveDeeperForSelected);
+  on("verseMapBtn", "click",()=>{const v=state.selected||state.verses[0];if(v)openStudyLibrary({...v,mode:"Geography",translation:state.translation,getChapter:(book,chapter)=>getChapterOffline(state.db,state.translation,book,chapter),openVerse:async(b,c,n)=>{setMainTab("reader");state.book=b;populateChapters();await openChapter(b,c);const r=state.verses.find(x=>x.verse===n);if(r){selectVerse(r);document.querySelector(`[data-key="${b}|${c}|${n}"]`)?.scrollIntoView({block:"center"});}}});});
 
   // Legacy ID support if present
   on("helpBtn", "click", openDiveDeeperForSelected);
@@ -1811,6 +1814,7 @@ function setupQuickActions() {
  * ============================================================================= */
 
 async function init() {
+  if (/\/Nightlamp-Bible(?:\/|$)/i.test(location.pathname)) { document.body.textContent = "This staging build must not be installed at the production path."; return; }
   const updateRegistration = registerServiceWorker();
   setupInstallButton();
 
@@ -1842,7 +1846,7 @@ async function init() {
   setupAudio({getPrefs:()=>journey?.audioPrefs()||audioDefaults,setPrefs:p=>journey?.setAudioPrefs(p),getTranslation:()=>state.translation,notice:toast});
   setupSettings();
   setupOriginalLanguage();
-  setupStudyLibrary();
+  setupStudyLibrary(()=>({book:state.book,chapter:state.chapter,verse:state.selected?.verse||1,translation:state.translation,getChapter:(b,c)=>getChapterOffline(state.db,state.translation,b,c)}));
   setupCredits();
 
   setupSidebarCollapse();

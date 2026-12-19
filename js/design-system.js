@@ -1,5 +1,7 @@
 // Shared icon geometry and themed confirmations. No native browser dialogs.
 const paths={
+ plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',locate:'<circle cx="12" cy="12" r="7"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>',play:'<path d="m8 5 12 7-12 7z"/>',
+ atlas:'<path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16"/>',pin:'<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
  palette:'<path d="M12 3a9 9 0 1 0 0 18h1.5a1.8 1.8 0 0 0 1.2-3.1 1.5 1.5 0 0 1 1-2.6H18a3 3 0 0 0 3-3A9 9 0 0 0 12 3Z"/><circle cx="7.5" cy="10" r=".8"/><circle cx="11" cy="6.8" r=".8"/><circle cx="15.5" cy="7.5" r=".8"/><circle cx="6.8" cy="14.5" r=".8"/>',
  highlightOff:'<path d="m9 15 9-9 3 3-9 9H9zM9 15l-5 5h5M3 22h18"/><path d="M3 3 21 21" stroke="var(--nl-panel)" stroke-width="4.5"/><path d="M3 3 21 21"/>',
  deselect:'<rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 3"/><path d="m9 9 6 6m0-6-6 6"/>',

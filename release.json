@@ -1,13 +1,12 @@
 {
-  "version": "2.7.33",
+  "version": "2.8.1",
   "channel": "staging",
-  "title": "Streak evolutions and final staging polish",
-  "publishedAt": "2026-12-17",
+  "title": "Scripture Geography",
+  "publishedAt": "2026-12-18",
   "notes": [
-    "A larger animated flame evolves every seven completed streak days, starting with Blue Embers at day seven.",
-    "Completed daily check circles and the goal bar follow the flame. The original theme backgrounds stay unchanged.",
-    "Reading Activity now counts distinct lifetime Books Completed; existing reading history is retained.",
-    "Remove the transient blue word-selection tap highlight.",
-    "Android Staging 0.1.5 updates Discover Scripture previews, metric icons and streak colors."
+    "Passage-linked geography in Study, Bible and Salvation Scroll.",
+    "Offline terrain, land-cover, parchment and outline maps with selectable locations and animated journey connections.",
+    "Atlas place search and curated story maps; uncertain identifications and illustrative routes are labeled.",
+    "Preserves the 2.8.0 Living Flame, reading activity, themes, and existing study resources. Staging storage and widget protocol remain isolated."
   ]
 }

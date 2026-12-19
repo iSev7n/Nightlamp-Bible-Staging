@@ -60,6 +60,7 @@ export function connectNativeWidget(snapshot) {
       return;
     }
 
+    // Staging requires an explicit channel; production and legacy handshakes are rejected.
     if (hello.channel !== 'staging') { setStatus('message-rejected', 'Wrong release channel'); return; }
     if (nonce !== hello.nonce) { last = ''; pending = ''; sentAt = 0; }
     nonce = hello.nonce;
@@ -93,6 +94,8 @@ export function connectNativeWidget(snapshot) {
       port?.close();
       port = incomingPort;
       nonce = null;
+        pending = '';
+      sentAt = 0;
       last = '';
       port.onmessage = handleNativeMessage;
       port.onmessageerror = () => setStatus('port-error', 'MessagePort could not deserialize a message');

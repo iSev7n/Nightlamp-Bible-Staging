@@ -1,3 +1,7 @@
+# Nightlamp Bible – Staging 2.8.1
+
+**Staging only.** [Geography testing guide](docs/STAGING-2.8.1.md). [Launch staging](https://isev7n.github.io/Nightlamp-Bible-Staging/).
+
 ## 2.7.25 — TWA widget bridge and Android companion support
 
 - Corrected the TWA postMessage handshake: the verified Android origin transfers the MessagePort in the initial window message; the nonce-bearing hello is received on that port.
@@ -15,7 +19,9 @@ Improves TWA handshake diagnostics, accepts the transferred MessagePort without 
 
 Read a chapter, take in one verse at a time, or follow a guided plan. Nightlamp remembers your place and keeps your notes on your device. Once the app finishes its first download, you can keep reading offline. No account required.
 
-**[Open Nightlamp Bible](https://isev7n.github.io/Nightlamp-Bible/)** · [Install or run locally](#getting-started) · [Release notes](CHANGELOG.md)
+**Current production release: 2.8.0 (Living Flame).** Android companion: 0.4.0. [Release and upgrade guide](docs/PRODUCTION-RELEASE.md).
+
+**[Open Nightlamp Bible – Staging](https://isev7n.github.io/Nightlamp-Bible-Staging/)** · [Install or run locally](#getting-started) · [Release notes](CHANGELOG.md)
 
 ## Where would you like to start?
 
@@ -71,7 +77,7 @@ These earlier screens show Home, the Verse of the Day, Scroll and Journey. Some 
 
 ## Getting started
 
-[Open Nightlamp](https://isev7n.github.io/Nightlamp-Bible/) while connected and let the first download finish. To keep it on your device, choose **Install app** in a supported browser or **Share → Add to Home Screen** in Safari on iPhone or iPad.
+[Open Nightlamp Staging](https://isev7n.github.io/Nightlamp-Bible-Staging/) while connected and let the first download finish. To keep it on your device, choose **Install app** in a supported browser or **Share → Add to Home Screen** in Safari on iPhone or iPad.
 
 **Keep a backup.** Nightlamp saves your reading history and study data in this browser on this device. Before clearing site data or switching devices, go to **Settings → Your Data → Export backup** and keep the downloaded JSON file. Restoring a backup replaces your Journey progress.
 

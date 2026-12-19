@@ -1526,38 +1526,40 @@ body.nl-quiet #nl-settings-menu [data-settings-page='goals'],body.nl-quiet #nl-s
   .nl-update-actions .nl-button { flex:1 1 auto; }
 }
 
-/* Streak evolution: the selected theme still owns the card background. */
-.nl-streak-heading{display:flex;align-items:center;gap:16px;margin:10px 0 4px;min-width:0}
-.nl-streak-flame{position:relative;display:grid;place-items:center;flex:0 0 clamp(64px,19vw,88px);width:clamp(64px,19vw,88px);height:clamp(76px,23vw,100px);isolation:isolate}
-.nl-streak-flame>svg{width:68%;height:82%;overflow:visible;transform-origin:50% 85%;filter:drop-shadow(0 0 8px color-mix(in srgb,var(--flame-accent) 65%,transparent));animation:nl-evolved-flame var(--flame-duration) ease-in-out infinite}
-.nl-streak-copy{min-width:0;flex:1}
-.nl-streak .nl-streak-copy h2{display:block;font-size:clamp(22px,6.4vw,35px);line-height:1.12;margin:0 0 5px;overflow-wrap:anywhere}
+/* Living Flame. Theme owns the background; only the flame and its embers move. */
+.nl-streak-heading{display:grid;grid-template-columns:clamp(96px,32vw,132px) minmax(0,1fr);gap:12px;align-items:center;margin:6px 0 14px;min-width:0}
+.nl-streak-flame{display:block;min-width:0;isolation:isolate}
+.nl-streak-flame>svg{display:block;width:100%;height:auto;overflow:visible}
+.nl-streak-copy{min-width:0}
+.nl-streak .nl-streak-copy h2{display:block;font-size:clamp(22px,6.4vw,35px);line-height:1.08;margin:0 0 5px;overflow-wrap:anywhere}
 .nl-streak-copy p{margin:0 0 5px;color:var(--nl-muted);font-size:13px}
-.nl-streak-copy small{display:block;font-size:12px;line-height:1.35;color:var(--nl-muted)}
-.nl-embers{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.nl-ember{position:absolute;left:var(--x);bottom:19%;width:var(--size);height:var(--size);border-radius:50%;background:var(--flame-accent);box-shadow:0 0 5px var(--flame-accent);opacity:0;animation:nl-ember-rise var(--duration) linear var(--delay) infinite}
-.nl-streak[data-ember-pattern="0"] .nl-ember{border-radius:1px}
-.nl-streak[data-ember-pattern="2"] .nl-ember{height:calc(var(--size) * 1.7)}
-.nl-streak[data-ember-pattern="3"] .nl-ember{background:var(--flame-core)}
-.nl-streak .nl-week{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-.nl-streak .nl-week span{width:min(34px,100%);height:auto;aspect-ratio:1;box-sizing:border-box}
-.nl-streak .nl-week span.done{background:var(--flame-accent);color:#15121f;font-weight:800;box-shadow:0 0 8px color-mix(in srgb,var(--flame-accent) 50%,transparent);animation:nl-check-breathe var(--flame-duration) ease-in-out infinite}
+.nl-streak-copy small{display:block;font-size:11px;line-height:1.35;color:var(--nl-muted);margin-top:3px}
+.nl-evolution-name{font-size:13px;color:var(--nl-text);display:block}
+.nl-cycle-label{font-size:12px}
+.nl-streak .nl-week{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:12px 0 18px}
+.nl-cycle-day{min-width:0}
+.nl-cycle-day small{font-size:10px}
+.nl-streak .nl-week .nl-check-wrap{position:relative;display:block;width:min(32px,100%);height:auto;aspect-ratio:1;background:none;border:0;isolation:isolate;box-shadow:none;animation:none}
+.nl-check-circle{position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;border:1px solid var(--nl-border);background:color-mix(in srgb,var(--nl-muted) 10%,var(--nl-panel));color:var(--nl-muted);font-size:15px;font-weight:700;line-height:1}
+.nl-streak .nl-week .done .nl-check-circle{background:color-mix(in srgb,var(--flame-accent) 17%,var(--nl-panel));border:1.6px solid var(--flame-accent);color:var(--flame-accent);box-shadow:0 0 6px color-mix(in srgb,var(--flame-accent) 28%,transparent)}
+:root[data-nl-theme=light] .nl-streak .nl-week .done .nl-check-circle,:root[data-nl-theme=sepia] .nl-streak .nl-week .done .nl-check-circle{color:color-mix(in srgb,var(--flame-outer) 80%,black);border-color:var(--flame-outer)}
+.nl-streak[data-week-one="true"] .nl-week .done .nl-check-circle{border-width:1px;box-shadow:none;background:color-mix(in srgb,var(--flame-accent) 10%,var(--nl-panel))}
+.nl-streak[data-check-tier="2"] .nl-week .done .nl-check-circle{box-shadow:0 0 6px color-mix(in srgb,var(--flame-accent) 35%,transparent)}
+.nl-streak[data-check-tier="3"] .nl-week .done .nl-check-circle{border-width:1.8px;box-shadow:0 0 8px color-mix(in srgb,var(--flame-accent) 42%,transparent)}
+.nl-streak[data-check-tier="4"] .nl-week .done .nl-check-circle{border-width:2px;box-shadow:0 0 9px color-mix(in srgb,var(--flame-accent) 50%,transparent)}
+.nl-streak .nl-week .nl-check-ember{position:absolute;z-index:2;width:var(--sz);height:calc(var(--sz)*1.7);left:var(--x);top:var(--y);border-radius:65% 35% 65% 45%;background:linear-gradient(0deg,var(--flame-outer),var(--flame-accent) 60%,var(--flame-core));box-shadow:0 0 4px var(--flame-accent);opacity:.9;pointer-events:none;animation:nl-check-ember-rise var(--dur) ease-out var(--delay) infinite}
+@keyframes nl-check-ember-rise{0%{opacity:0;transform:translate(0,5px) rotate(-22deg)}18%{opacity:.95}72%{opacity:.65}100%{opacity:0;transform:translate(var(--drift),-13px) rotate(12deg)}}
+.nl-living-ember{animation:nl-living-ember-rise var(--dur) ease-in-out var(--delay) infinite;transform-origin:50% 50%;transform-box:fill-box}
+@keyframes nl-living-ember-rise{0%{opacity:0;transform:translate(0,15px) scale(.65)}22%{opacity:.95}68%{opacity:.65}100%{opacity:0;transform:translate(var(--drift),-25px) scale(.55)}}
 .nl-streak .nl-goal-track>i{background:linear-gradient(90deg,var(--flame-outer),var(--flame-accent),var(--flame-core))}
 .nl-streak .nl-fire{left:clamp(8px,var(--progress),calc(100% - 8px));filter:drop-shadow(0 0 5px color-mix(in srgb,var(--flame-accent) 70%,transparent))}
 .nl-streak .nl-fire svg{animation:nl-evolved-flame var(--flame-duration) ease-in-out infinite}
 .nl-streak[data-goal-complete="true"] .nl-goal-track>i{box-shadow:0 0 8px color-mix(in srgb,var(--flame-accent) 70%,transparent)}
-.nl-streak[data-active="false"] .nl-streak-flame>svg{animation:none;filter:none;opacity:.78}
+.nl-streak[data-active="false"] .nl-streak-flame>svg{opacity:.78}
 @keyframes nl-evolved-flame{0%,100%{transform:scale(.97,1.02) rotate(-2deg)}50%{transform:scale(1.025,.98) rotate(2deg)}}
-@keyframes nl-check-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.055)}}
-@keyframes nl-ember-rise{0%{opacity:0;transform:translate(0,0) rotate(0)}18%{opacity:.9}75%{opacity:.55}100%{opacity:0;transform:translate(var(--drift),-65px) rotate(75deg)}}
-.nl-streak-motion-off .nl-streak :is(.nl-streak-flame>svg,.nl-fire svg,.nl-week span.done){animation:none}
-.nl-streak-motion-off .nl-embers{display:none}
+.nl-streak[data-motion="false"] :is(.nl-fire svg,.nl-check-ember,.nl-living-ember),.nl-streak-motion-off .nl-streak :is(.nl-fire svg,.nl-check-ember,.nl-living-ember){animation:none;opacity:.72}
 .nl-streak-motion-off .nl-streak .nl-goal-track>i{transition:none}
-@media(prefers-reduced-motion:reduce){
-  .nl-streak :is(.nl-streak-flame>svg,.nl-fire svg,.nl-week span.done){animation:none}
-  .nl-streak .nl-embers{display:none}
-  .nl-streak .nl-goal-track>i{transition:none}
-}
+@media(prefers-reduced-motion:reduce){.nl-streak :is(.nl-fire svg,.nl-check-ember,.nl-living-ember){animation:none;opacity:.72}.nl-streak .nl-goal-track>i{transition:none}}
 @media(max-width:360px){.nl-streak-heading{gap:9px}.nl-streak .nl-streak-copy h2{font-size:22px}.nl-streak .nl-week{gap:3px}}
 
 /* Suppress the native transient blue tap overlay only in word editing surfaces.
@@ -1567,3 +1569,101 @@ body.nl-quiet #nl-settings-menu [data-settings-page='goals'],body.nl-quiet #nl-s
 .ws-dialog .ws-words,.ws-dialog .ws-word,.ws-dialog .ws-word *{
   -webkit-tap-highlight-color:transparent;
 }
+
+/* Atlas geography — use the original Nightlamp theme tokens and study layout. */
+.sl-tabs{grid-template-columns:repeat(6,minmax(0,1fr))}
+.sl-tabs button span{font-size:clamp(8px,2.35vw,11px)}
+.sl-tabs button[data-mode="Dictionary"] span{font-size:clamp(8px,2.2vw,10px)}
+.atlas-wrap{display:grid;gap:12px;min-width:0;color:var(--nl-text);padding-bottom:18px}
+.atlas-wrap h2,.atlas-wrap h3,.atlas-wrap p{margin:0}
+.atlas-wrap h2{font:400 26px Georgia,serif}
+.atlas-wrap h3{font-size:16px}
+.atlas-muted{color:var(--nl-muted);font-size:12px;line-height:1.55}
+.atlas-search{display:flex;align-items:center;gap:8px;border:1px solid var(--nl-border);border-radius:10px;padding:9px 12px;background:var(--nl-panel)}
+.atlas-search svg{width:18px;height:18px;color:var(--nl-muted)}
+.atlas-search input{flex:1;min-width:0;background:transparent!important;border:0!important;color:var(--nl-text);font:inherit;padding:3px!important}
+.atlas-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.atlas-tabs button{display:flex;align-items:center;justify-content:center;gap:4px;font-size:11px;padding:9px 2px!important;white-space:nowrap}
+.atlas-tabs svg,.atlas-row svg{width:17px;height:17px;flex-shrink:0}
+.atlas-tabs button.active{border-color:var(--nl-gold)!important;color:var(--nl-gold)!important;background:color-mix(in srgb,var(--nl-gold) 12%,var(--nl-panel))!important}
+.atlas-map{position:relative;height:340px;border-radius:12px;overflow:hidden;background:#344d60;border:1px solid var(--nl-border)}
+.atlas-map canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.atlas-map-controls{position:absolute;right:9px;top:9px;display:grid;gap:6px}
+.atlas-map-controls button{width:35px;height:33px;font-size:20px;padding:0!important;box-shadow:0 2px 8px #0003}
+.atlas-map-caption{position:absolute;bottom:8px;left:8px;max-width:75%;font-size:10px;color:#fff;background:#25322be8;padding:6px 8px;border-radius:6px;pointer-events:none}
+.atlas-card{border:1px solid var(--nl-border);border-radius:12px;background:var(--nl-panel);padding:13px;display:grid;gap:9px;min-width:0}
+.atlas-card small{font-size:11px;color:var(--nl-muted)}
+.atlas-title{display:flex;align-items:center;gap:10px}
+.atlas-title svg{width:27px;height:27px;color:var(--nl-gold)}
+.atlas-title div{min-width:0;flex:1}
+.atlas-line{padding:8px 0;border-top:1px solid var(--nl-border);display:flex;gap:12px;justify-content:space-between;font-size:12px}
+.atlas-line span:first-child{color:var(--nl-muted)}
+.atlas-line span:last-child{text-align:right}
+.atlas-row{display:flex;align-items:center;gap:10px;text-align:left;width:100%;padding:11px!important;border:1px solid var(--nl-border);border-radius:9px;background:var(--nl-panel);color:var(--nl-text)}
+.atlas-row>div{flex:1;min-width:0}
+.atlas-row strong{display:block;font-size:13px}
+.atlas-row small{display:block;font-size:11px;color:var(--nl-muted);line-height:1.5}
+.atlas-row.active{border-color:var(--nl-gold)}
+.atlas-row svg{color:var(--nl-gold)}
+.atlas-results{display:grid;gap:6px}
+.atlas-actions{display:flex;gap:7px;flex-wrap:wrap}
+.atlas-actions button{flex:1}
+.atlas-credits{font-size:11px;line-height:1.5;color:var(--nl-muted)}
+.atlas-credits a,.atlas-card a{color:var(--nl-gold)}
+
+/* Scripture Geography: passage-first story map using the existing theme. */
+.sl-tabs button[data-mode="Geography"] span{font-size:clamp(8px,2.2vw,11px);letter-spacing:-.45px}
+.geo-wrap,.geo-area{display:grid;gap:12px;min-width:0;padding-bottom:6px;color:var(--nl-text)}
+.geo-wrap h2,.geo-wrap h3,.geo-wrap p{margin:0}
+.geo-title{display:flex;align-items:center;gap:10px}
+.geo-title h2{font:400 25px Georgia,serif}
+.geo-title-icon{color:var(--nl-gold);display:grid;place-items:center;width:42px;height:42px;background:var(--nl-panel);border:1px solid var(--nl-border);border-radius:10px}
+.geo-title-icon svg{width:23px;height:23px}
+.geo-demo select,.geo-location select{color:var(--nl-text);background:var(--nl-panel);border:1px solid var(--nl-border);border-radius:9px;width:100%;padding:9px;font:inherit;font-size:13px}
+.geo-story{display:grid;gap:7px;background:var(--nl-panel);border:1px solid var(--nl-border);border-radius:14px;padding:14px}
+.geo-story h2{font:400 24px/1.15 Georgia,serif}
+.geo-intro{font-size:14px;line-height:1.55;color:var(--nl-text)}
+.geo-toolbar{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:5px}
+.geo-toolbar button{display:flex;justify-content:center;align-items:center;gap:5px;min-width:0;font-size:12px;padding:9px 3px!important}
+.geo-toolbar button.active{color:var(--nl-gold)!important;border-color:var(--nl-gold)!important;background:color-mix(in srgb,var(--nl-gold) 12%,var(--nl-panel))}
+.geo-mapcard{overflow:hidden;border:1px solid var(--nl-border);background:var(--nl-panel);border-radius:14px}
+.geo-maphead{display:flex;align-items:center;justify-content:space-between;padding:12px;gap:7px}
+.geo-map{position:relative;height:clamp(300px,43vh,410px);background:#345368;overflow:hidden}
+.geo-map canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.geo-mapcontrols{position:absolute;top:12px;right:9px;display:grid;gap:6px}
+.geo-mapcontrols button{width:36px;height:36px;padding:0!important;font-size:20px}
+.geo-legend{display:flex;gap:10px;padding:9px 12px;font-size:11px;flex-wrap:wrap;color:var(--nl-gold)}
+.geo-mapfoot{padding:0 12px 10px;font-size:11px;color:var(--nl-muted)}
+.geo-route-toggle{margin:0 12px 12px;font-size:12px!important}
+.geo-event,.geo-timeline{display:grid;gap:12px;padding:14px;background:var(--nl-panel);border:1px solid var(--nl-border);border-radius:14px;min-width:0}
+.geo-eventhead{display:flex;justify-content:space-between;gap:8px;align-items:start}
+.geo-eventhead h2{font-size:19px;line-height:1.3;margin-top:5px}
+.geo-event-nav{display:flex;gap:5px}
+.geo-event-nav button{width:32px;height:32px;padding:0!important;font-size:20px}
+.geo-current{width:fit-content;font-size:11px;background:color-mix(in srgb,var(--nl-gold) 12%,var(--nl-panel));color:var(--nl-gold);border:1px solid var(--nl-border);padding:5px 8px;border-radius:6px}
+.geo-location{display:grid;gap:7px;padding:12px;border:1px solid var(--nl-border);border-radius:10px;background:var(--nl-bg)}
+.geo-location strong{font-size:17px}
+.geo-location p{font-size:12px}
+.geo-scripture summary{font-size:13px;color:var(--nl-gold);cursor:pointer}
+.geo-scripture p{font-family:Georgia,serif;font-size:16px;line-height:1.5;margin-top:8px}
+.geo-event .atlas-actions{align-items:center}.geo-event .atlas-actions a{font-size:12px;color:var(--nl-gold);padding:9px}
+.geo-timeline h3{font-size:17px}
+.geo-timeline-row{display:flex;align-items:center;gap:11px;text-align:left;border:1px solid var(--nl-border);background:var(--nl-bg);color:var(--nl-text);border-radius:10px;padding:10px;min-width:0}
+.geo-timeline-row.active{border-color:var(--nl-gold);background:color-mix(in srgb,var(--nl-gold) 11%,var(--nl-panel))}
+.geo-step{display:grid;place-items:center;flex:0 0 28px;height:28px;border:1px solid var(--nl-border);color:var(--nl-gold);border-radius:50%;font-weight:bold}
+.geo-timeline-row strong,.geo-timeline-row small{display:block}
+.geo-timeline-row strong{font-size:14px}.geo-timeline-row small{font-size:12px;color:var(--nl-muted);margin-top:4px}
+@media(min-width:850px){.geo-area{grid-template-columns:1.25fr 1fr;align-items:start}.geo-mapcard{grid-row:span 2}.geo-area>.atlas-credits{grid-column:1/-1}}
+.geo-wrap button svg{width:17px;height:17px;max-width:17px;max-height:17px;flex-shrink:0;vertical-align:middle}
+.geo-wrap .nl-button{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.geo-wrap .geo-route-toggle{display:inline-flex;width:auto}
+.geo-wrap .geo-timeline-row{display:flex}
+.geo-wrap .geo-mapcontrols button,.geo-wrap .geo-event-nav button{justify-content:center}
+@media(max-width:500px){.geo-title h2{font-size:22px}.geo-story h2{font-size:22px}.geo-toolbar button{font-size:11px}.geo-toolbar button svg{width:14px;height:14px}.geo-map{height:290px}.geo-eventhead .nl-button{min-width:30px}}
+
+.geo-layer{max-width:155px;color:var(--nl-text);background:var(--nl-bg);border:1px solid var(--nl-border);border-radius:8px;padding:7px;font:inherit;font-size:13px}.geo-wrap .geo-mapcontrols button{width:38px;height:38px;background:var(--nl-panel);box-shadow:0 2px 8px #0005}.geo-route-toggle{min-height:36px}.geo-mapfoot{line-height:1.4}
+@media(max-width:500px){.sl-tabs button span,.sl-tabs button[data-mode="Dictionary"] span,.sl-tabs button[data-mode="Geography"] span{font-size:10px;letter-spacing:-.2px}.sl-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.sl-tabs button{min-height:40px}.geo-map{height:320px}}
+
+/* Keep the original 32px Scripture action geometry; eight actions fit mobile. */
+@media(max-width:400px){:root[data-nl-theme] #nl-page .nl-scroll .nl-actions{flex-wrap:wrap;gap:4px}}
+@media(max-width:360px){:root[data-nl-theme] #nl-page .nl-scroll .nl-actions{gap:3px}}

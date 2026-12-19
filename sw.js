@@ -2,9 +2,10 @@
  * sw.js - safer install + GET-only runtime caching
  */
 
-const VERSION = "2.7.33";
+const VERSION = "2.8.1";
 const WORKER_URL = new URL(self.location?.href || self.registration.scope);
-const CHANNEL = /\/Nightlamp-Bible-Staging(?:\/|$)/i.test(new URL(self.registration.scope).pathname) || WORKER_URL.searchParams.get("channel") === "staging" ? "staging" : "production";
+const SCOPE_PATH = new URL(self.registration.scope).pathname;
+const CHANNEL = "staging";
 const PREFIX = `nightlamp-app:${self.registration.scope}:`;
 const CACHE_NAME = PREFIX + VERSION;
 
@@ -31,6 +32,7 @@ const PRECACHE = [
   "./js/settings-layout.js",
   "./js/notifications.js",
   "./data/canon.json",
+  "./data/study/manifest.json",
   "./data/plans.json",
 
   "./js/environment.js",
@@ -41,6 +43,18 @@ const PRECACHE = [
   "./release.json",
   "./update.html",
   "./js/study-library.js",
+  "./js/geography.js",
+  "./js/geography-stories.js",
+  "./js/atlas.js",
+  "./data/atlas/ATTRIBUTION.md",
+  "./data/atlas/LICENSE",
+  "./data/atlas/eponyms.json",
+  "./data/atlas/names.json",
+  "./data/atlas/places.json",
+  "./data/atlas/world.json",
+  "./assets/maps/terrain.webp",
+  "./assets/maps/land-cover.webp",
+  "./assets/maps/parchment.webp",
   "./js/source-credits.js",
   "./js/db.js",
   "./js/providers.js",
@@ -90,6 +104,7 @@ const PRECACHE = [
 // Fetch all required files before writing anything. Failed installs leave the
 // active worker and its cache untouched. Never touch IndexedDB or localStorage.
 async function fetchRelease() {
+  if (/\/Nightlamp-Bible(?:\/|$)/i.test(SCOPE_PATH)) throw Error("Staging worker cannot install at production path.");
   const urls = PRECACHE.map(path => new URL(path, self.registration.scope));
   const results = await Promise.all(urls.map(async url => {
     const response = await fetch(new Request(url, {cache:"reload"}));

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { detectEnvironment } from '../js/environment.js';
+import { detectEnvironment, APP_ENV, scopedName } from '../js/environment.js';
 
 test('GitHub Pages staging path is isolated', () => {
   assert.equal(detectEnvironment('/Nightlamp-Bible-Staging/'), 'staging');
@@ -17,3 +17,7 @@ test('unknown paths default to production behavior', () => {
   assert.equal(detectEnvironment('/'), 'production');
   assert.equal(detectEnvironment('/Nightlamp-Bible-Stage/'), 'production');
 });
+
+test('canonical production path cannot be switched to staging with a local override',()=>{assert.equal(detectEnvironment('/Nightlamp-Bible/index.html','?nl-env=staging'),'production');});
+
+test('staging distribution always uses isolated storage',()=>{assert.equal(APP_ENV,'staging');assert.equal(scopedName('nightlamp'),'nightlamp_staging')});

@@ -77,7 +77,7 @@ test('native widget accepts verified Android app origin, receives port handshake
 });
 
 
-test('native widget bridge also accepts the Staging Pages path', async () => {
+test('native widget bridge accepts Staging Pages path', async () => {
   const listeners = {};
   globalThis.location = {origin: 'https://isev7n.github.io', pathname: '/Nightlamp-Bible-Staging/'};
   globalThis.window = {addEventListener: (name, callback) => { listeners[name] = callback; }};
@@ -107,3 +107,24 @@ test('native widget bridge also accepts the Staging Pages path', async () => {
     await new Promise(r=>setImmediate(r)); assert.equal(messages[1].data.theme,'sepia');
   } finally {globalThis.setInterval=old;}
  });
+
+
+test('production path, wrong channel and missing channel cannot send staging snapshots', async()=>{
+ const listeners={},messages=[];
+ globalThis.location={origin:'https://isev7n.github.io',pathname:'/Nightlamp-Bible/'};
+ globalThis.window={addEventListener:(n,f)=>listeners[n]=f};window.top=window;
+ globalThis.document={addEventListener(){}};
+ const old=setInterval;globalThis.setInterval=()=>0;
+ try{
+ const publish=connectNativeWidget(async()=>({theme:'light'}));
+ const port={postMessage:m=>messages.push(JSON.parse(m)),start(){},close(){}};
+ const event={origin:'android-app://isev7n.github.io',ports:[port]};
+ listeners.message(event);assert.equal(port.onmessage,undefined);
+ location.pathname='/Nightlamp-Bible-Staging/';listeners.message(event);
+ assert.equal(messages[0].channel,'staging');
+ const hello={type:'nightlamp.hello',version:1,nonce:'12345678-1234-1234-1234-123456789abc'};
+ port.onmessage({data:{...hello,channel:'production'}});await publish();assert.equal(messages.length,1);
+ port.onmessage({data:hello});await publish();assert.equal(messages.length,1);
+ port.onmessage({data:{...hello,channel:'staging'}});await new Promise(r=>setImmediate(r));assert.equal(messages.length,2);assert.equal(messages[1].channel,'staging');
+ }finally{globalThis.setInterval=old;}
+});

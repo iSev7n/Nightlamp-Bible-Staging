@@ -1,3 +1,19 @@
+# 2.8.1 – Scripture Geography (Staging)
+
+- Passage-linked geography in Study, Bible and Salvation Scroll.
+- Bundled map layers, animated journey connections and offline Atlas search.
+- Built on 2.8.0; staging-only storage, update and widget channel.
+
+## 2.8.0 — Living Flame · Production release
+
+- Promote tested staging features to the production channel. Existing production reading data storage and backup format remain unchanged.
+- Evolve the flame with quicker early growth, weekly colors, increasingly detailed outlined flames, separate ember motion around stationary completed checks, and up to three overlapping annual flames.
+- Reset only the visual week at each seven-day boundary; today's goal and total streak are retained.
+- Four resizable Android widgets, theme and streak-color synchronization, and a backward-compatible production TWA handshake (Android 0.3.4 and 0.4.0).
+- Lifetime Books Completed, improved update and backup controls, word-selection polish and all previous staging fixes.
+
+See [production release and device checklist](docs/PRODUCTION-RELEASE.md).
+
 ## 2.7.33 — Streak evolutions and final staging release candidate
 
 - Enlarge the daily rhythm flame; add a new palette and ember treatment every seven consecutive completed goal days.

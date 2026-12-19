@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {streakEvolution, flameSvg, flameEmbers, evolutionStyle, renderStreakCard} from '../js/streak-evolution.js';
+import {streakEvolution, flameSvg, flameScale, flameCluster, dayEmbers, evolutionStyle, renderStreakCard} from '../js/streak-evolution.js';
 import {lifetimeCompletion} from '../js/reading-activity.js';
 const source = fs.readFileSync(new URL('../js/journey.js',import.meta.url),'utf8');
 const sw = fs.readFileSync(new URL('../sw.js',import.meta.url),'utf8');
@@ -20,18 +20,31 @@ test('weekly evolutions begin only at completed streak days, including the first
   assert.equal(streakEvolution(NaN).level, 0);
 });
 
-test('a full year of distinct tiers plus deterministic ongoing evolution, bounded particle count', () => {
-  const all = Array.from({length:150},(_,i)=>streakEvolution(i*7));
-  assert.equal(new Set(all.slice(0,53).map(e=>e.name)).size,53);
-  assert.equal(new Set(all.slice(0,53).map(e=>e.accent+e.core+e.outer)).size,53);
-  assert.ok(all.every((e,i)=>e.level===i && e.embers<=12 && /^#[0-9a-f]{6}$/i.test(e.accent)));
-  for (const e of all) {
-    assert.deepEqual(streakEvolution(e.level*7+6), {...e, active:true, nextIn:1});
-    assert.equal((flameEmbers(e).match(/class="nl-ember"/g)||[]).length,e.embers);
-    assert.ok(evolutionStyle(e).includes(e.accent));
+test('first-year weekly colors are distinct; fast early growth and three annual flames are deterministic', () => {
+  const first = Array.from({length:53},(_,i)=>streakEvolution(i*7));
+  assert.equal(new Set(first.map(e=>e.name)).size,53);
+  assert.ok(flameScale(1)<flameScale(7) && flameScale(7)<flameScale(14) && flameScale(14)<flameScale(21));
+  assert.ok(flameScale(21)>=1 && flameScale(365)<=1.04);
+  for(const [day,year,yearDay,complete] of [[365,1,365,1],[366,2,1,1],[730,2,365,2],[731,3,1,2],[1095,3,365,3],[1500,3,365,3]]) {
+    const e=streakEvolution(day);
+    assert.equal(e.yearCount,year);assert.equal(e.yearDay,yearDay);assert.equal(e.completedYears,complete);
+    const html=flameCluster(day,'test',true);
+    assert.equal((html.match(/data-flame-year=/g)||[]).length,year);
+    assert.equal((html.match(/data-year-day="365"/g)||[]).length,complete);
+    assert.equal(e.total,day);
+    assert.equal(e.inside,day%7);
+    assert.match(evolutionStyle(e),new RegExp(e.accent));
   }
-  assert.notEqual(streakEvolution(364).accent,streakEvolution(371).accent);
-  assert.notEqual(flameSvg('streak'),flameSvg('goal')); // no duplicate SVG gradient IDs
+  assert.equal(streakEvolution(365).accent,'#ffe0a0');
+  assert.equal(streakEvolution(366).accent,'#ffa379');
+  assert.notEqual(flameSvg('streak'),flameSvg('goal'));
+  assert.equal(dayEmbers(6,0),'');
+  assert.equal((dayEmbers(8,0).match(/nl-check-ember/g)||[]).length,2);
+  assert.equal((dayEmbers(14,0).match(/nl-check-ember/g)||[]).length,3);
+  assert.equal((dayEmbers(112,0).match(/nl-check-ember/g)||[]).length,5);
+  assert.match(flameCluster(28,'test',true),/<animate attributeName="d"/);
+  assert.doesNotMatch(flameCluster(28,'test',false),/<animate /);
+  assert.doesNotMatch(flameCluster(731,'test',true),/NaN|undefined/);
 });
 
 test('canonical lifetime completion counts only full books and chapters, never repeated reads or cycle resets', () => {
@@ -55,21 +68,29 @@ test('new derived fields are included in existing snapshot and modules cached of
   assert.ok(source.includes('const count = streak()'));
 });
 
-test('the actual Home card uses real partial goal progress and does not mark today completed before the goal',()=>{
- const week=Array.from({length:7},(_,i)=>({date:'2026-12-'+(11+i),label:'Day '+i,done:i<6}));
- const html=renderStreakCard({count:6,best:6,todayRead:8,goal:10,done:false,week});
- assert.match(html,/data-evolution="0"/);
- assert.match(html,/data-goal-complete="false"/);
- assert.match(html,/8 \/ 10 verses/);
- assert.match(html,/--progress:80%/);
- assert.match(html,/aria-valuenow="8"/);
- assert.equal((html.match(/class="done"/g)||[]).length,6);
- assert.match(html,/2026-12-17: Goal not complete/);
- week[6].done=true;
- const done=renderStreakCard({count:7,best:7,todayRead:10,goal:10,done:true,week});
- assert.match(done,/data-evolution="1"/);
- assert.match(done,/Blue Embers/);
- assert.match(done,/--progress:100%/);
- assert.equal((done.match(/class="done"/g)||[]).length,7);
- assert.match(done,/2026-12-17: Goal complete/);
+test('actual Home card shows partial goal, resets weekly circles at each seven-day boundary, and never resets the streak',()=>{
+ const card=(count,todayRead,done,motion=true)=>renderStreakCard({count,best:count,todayRead,goal:10,done,motion});
+ const partial=card(6,8,false);
+ assert.match(partial,/data-evolution="0"/);
+ assert.match(partial,/data-goal-complete="false"/);
+ assert.match(partial,/8 \/ 10 verses/);
+ assert.match(partial,/--progress:80%/);
+ assert.match(partial,/aria-valuenow="8"/);
+ assert.equal((partial.match(/class="nl-check-wrap done"/g)||[]).length,6);
+ assert.doesNotMatch(partial,/nl-check-ember/);
+ for(const day of [7,14,21,364,728,1092]){
+  const next=card(day,10,true);
+  assert.match(next,new RegExp(day+' day streak'));
+  assert.match(next,/0 of 7 days completed/);
+  assert.match(next,/--progress:100%/);
+  assert.equal((next.match(/class="nl-check-wrap done"/g)||[]).length,0);
+ }
+ const second=card(8,10,true);assert.match(second,/Blue Embers/);assert.match(second,/1 of 7 days completed/);
+ assert.equal((second.match(/nl-check-ember/g)||[]).length,2);
+ assert.doesNotMatch(card(365,10,true,false),/<animate /);
+ const css=fs.readFileSync(new URL('../css/journey.css',import.meta.url),'utf8');
+ assert.doesNotMatch(css,/nl-check-breathe/);
+ assert.match(css,/\.nl-streak-flame>svg/);
+ assert.match(source,/motion:s\.prefs\.streakMotion !== false/);
+ assert.match(source,/if \(k === 'streakMotion' && page === 'home'\) home\(\)/);
 });

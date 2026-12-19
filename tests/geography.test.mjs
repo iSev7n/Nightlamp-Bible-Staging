@@ -1,0 +1,25 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {stories} from '../js/geography-stories.js';
+const read=p=>JSON.parse(fs.readFileSync(new URL('../'+p,import.meta.url)));
+const places=new Map(read('data/atlas/places.json').map(p=>[p.id,p]));
+const canon=read('data/canon.json');
+test('curated journey references resolve to actual place records and canonical verses',()=>{
+ assert.equal(Object.keys(stories).length,22);
+ for(const [ref,s] of Object.entries(stories)){
+ const [b,c]=ref.split('|');
+ for(const [a,z,id,title,desc,order] of s.events){
+ assert.ok(places.has(id),ref+' '+id);assert.ok(canon[b]?.[c].includes(a)&&canon[b]?.[c].includes(z),ref+' '+a+'-'+z);
+ assert.ok(title&&desc&&z>=a);
+ for(const site of places.get(id).c){assert.ok(Number.isFinite(site[1])&&Number.isFinite(site[2]));assert.ok(Math.abs(site[1])<=180&&Math.abs(site[2])<=90)}
+ }
+ }
+});
+test('geography is reachable from all three reading surfaces',()=>{
+ const text=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
+ assert.match(text('index.html'),/id="verseMapBtn"/);
+ assert.match(text('js/app.js'),/verseMapBtn.*Geography/);
+ assert.match(text('js/journey.js'),/a === 'geography'/);
+ assert.match(text('js/study-library.js'),/renderGeography\(content/);
+});
