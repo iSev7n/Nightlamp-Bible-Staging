@@ -1667,3 +1667,91 @@ body.nl-quiet #nl-settings-menu [data-settings-page='goals'],body.nl-quiet #nl-s
 /* Keep the original 32px Scripture action geometry; eight actions fit mobile. */
 @media(max-width:400px){:root[data-nl-theme] #nl-page .nl-scroll .nl-actions{flex-wrap:wrap;gap:4px}}
 @media(max-width:360px){:root[data-nl-theme] #nl-page .nl-scroll .nl-actions{gap:3px}}
+
+/* 2.8.2 — compact Study, Geography and Atlas; shared theme geometry. */
+:root[data-nl-theme] :is(.sl-inline,.sl-dialog) .sl-header{
+ min-height:0;margin:0;gap:6px;padding:0;align-items:center;background:transparent;
+}
+:root[data-nl-theme] .sl-inline .sl-header>strong{
+ font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--nl-muted);margin:0;
+}
+:root[data-nl-theme] .sl-inline{padding:10px 12px;gap:7px}
+.sl-dialog[open]{gap:8px;padding:12px}
+.sl-controls{gap:6px}
+.sl-content{display:block;min-width:0;overflow-x:hidden;overflow-y:auto;padding:0 1px 10px;scrollbar-width:thin}
+.sl-content>.sl-article{margin-bottom:8px}
+.sl-content>p{margin:5px 0 8px}
+:root[data-nl-theme] .sl-tabs{grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;align-items:stretch}
+:root[data-nl-theme] .sl-tabs button{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+ width:100%;min-width:0;min-height:40px;height:40px;max-height:40px;margin:0;padding:3px 1px;
+ border-radius:7px;box-sizing:border-box;font-size:10px;line-height:1.15;overflow:hidden;
+}
+:root[data-nl-theme] .sl-tabs button span{font-size:10px;letter-spacing:-.25px;white-space:nowrap;line-height:1.1}
+:root[data-nl-theme] .sl-tabs button svg{display:block;width:16px;height:16px;min-width:16px;max-width:16px;min-height:16px;max-height:16px;flex:none}
+@media(max-width:359px){
+ :root[data-nl-theme] .sl-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+ :root[data-nl-theme] .sl-tabs button{flex-direction:row;height:32px;min-height:32px;max-height:32px;gap:4px}
+ :root[data-nl-theme] .sl-tabs button span{font-size:11px}
+}
+:root[data-nl-theme] .sl-reference-picker{gap:5px}
+:root[data-nl-theme] .sl-reference-picker select,:root[data-nl-theme] .sl-reference-picker button{
+ height:36px;min-height:36px;padding:5px 7px;font-size:13px;margin:0
+}
+.sl-reference-picker .sl-number-select{flex:0 1 49px;width:49px;min-width:42px}
+.geo-wrap,.geo-area,.atlas-wrap{gap:8px;padding-bottom:5px;min-width:0;max-width:100%;align-content:start}
+.geo-story{padding:10px 11px;gap:5px;border-radius:10px}
+.geo-story h2,.atlas-wrap h2{font:650 17px/1.3 system-ui,sans-serif}
+.geo-intro{font-size:13px;line-height:1.45}
+.geo-toolbar{grid-template-columns:1fr 1fr 1.35fr;gap:4px}
+:root[data-nl-theme] :is(.geo-wrap,.atlas-wrap) button.nl-button{
+ display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:5px;
+ width:auto;min-width:0;min-height:32px;max-width:100%;margin:0;padding:5px 8px;font-size:12px;line-height:1.2;
+ white-space:normal;overflow-wrap:anywhere;box-sizing:border-box;
+}
+:root[data-nl-theme] :is(.geo-wrap,.atlas-wrap) button svg{
+ display:block;width:16px;height:16px;min-width:16px;max-width:16px;min-height:16px;max-height:16px;flex:none;
+}
+:root[data-nl-theme] .geo-toolbar button.nl-button{min-height:34px;padding:4px 2px;font-size:11px;gap:3px}
+:root[data-nl-theme] .geo-toolbar button svg{width:14px;height:14px;min-width:14px;max-width:14px;min-height:14px;max-height:14px}
+:root[data-nl-theme] :is(.geo-mapcontrols,.atlas-map-controls,.geo-event-nav) button.nl-button{
+ width:32px;height:32px;min-width:32px;max-width:32px;min-height:32px;max-height:32px;padding:0;flex:none;
+}
+.geo-maphead{padding:7px 10px;font-size:13px}
+.geo-layer{padding:5px 6px;font-size:12px;max-width:133px}
+.geo-map,.atlas-map{height:clamp(240px,40dvh,340px);min-height:240px;width:100%;box-sizing:border-box}
+.geo-map canvas,.atlas-map canvas{width:100%;height:100%;max-width:100%;object-fit:contain}
+.geo-mapcontrols,.atlas-map-controls{top:8px;right:8px;gap:4px}
+.geo-legend{font-size:10px;padding:6px 9px;gap:6px}
+.geo-mapfoot{font-size:10px;padding:0 9px 7px}
+:root[data-nl-theme] .geo-wrap button.geo-route-toggle{margin:0 9px 8px}
+.geo-event,.geo-timeline,.atlas-card{padding:10px;gap:8px;border-radius:10px;min-width:0}
+.geo-eventhead h2{font-size:16px}
+.geo-eventhead>div:first-child{min-width:0;overflow-wrap:anywhere}
+.geo-eventhead .nl-eyebrow{font-size:11px;letter-spacing:.5px}
+.geo-location{padding:9px;gap:4px}
+.geo-location strong{font-size:15px}
+.geo-location select{padding:5px;font-size:12px}
+.geo-timeline-row{padding:7px 8px;gap:7px}
+.geo-step{flex-basis:25px;height:25px;font-size:12px}
+.geo-timeline-row strong{font-size:13px}
+.geo-timeline-row small{font-size:11px;overflow-wrap:anywhere}
+.geo-current{font-size:10px;padding:4px 6px}
+.atlas-actions{justify-content:flex-start;align-items:center;gap:5px}
+:root[data-nl-theme] :is(.atlas-wrap,.geo-wrap) .atlas-actions button{flex:0 1 auto;width:auto;max-width:100%;align-self:start}
+:root[data-nl-theme] .atlas-wrap button.atlas-back{justify-self:start;align-self:start}
+.atlas-title{gap:7px}
+.atlas-title svg{width:18px;height:18px;flex:none}
+.atlas-search{padding:5px 8px}
+.atlas-tabs{gap:3px}
+:root[data-nl-theme] .atlas-tabs button.nl-button{padding:4px 1px;gap:3px;font-size:11px;min-height:34px}
+:root[data-nl-theme] .atlas-tabs button svg{width:14px;height:14px;min-width:14px;max-width:14px}
+.atlas-row{padding:8px!important}
+.atlas-line{gap:6px;overflow-wrap:anywhere}
+.geo-references{min-width:0;border-top:1px solid var(--nl-border);padding-top:7px;font-size:12px}
+.geo-references summary{cursor:pointer;font-weight:650;color:var(--nl-gold);padding:4px 0}
+.geo-ref-list{display:flex;flex-wrap:wrap;gap:4px;padding:5px 0}
+:root[data-nl-theme] .geo-ref-list button.nl-button{min-height:30px;font-size:11px;padding:4px 6px}
+.geo-references>button{margin-top:5px!important}
+.geo-demo select{padding:6px;font-size:12px}
+@media(min-width:850px){.geo-area{grid-template-columns:1.25fr 1fr}.geo-mapcard{grid-row:span 2}}

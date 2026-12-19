@@ -85,3 +85,14 @@ Sources: https://www.naturalearthdata.com/ ;
 https://naturalearth.s3.amazonaws.com/50m_raster/NE1_50M_SR_W.zip ;
 https://naturalearth.s3.amazonaws.com/50m_raster/NE2_50M_SR_W.zip .
 These are modern generalized geographic layers, not historical borders or live satellite imagery.
+
+## Nightlamp adaptation (2.8.2)
+The verse reference index (reference-places.json) derives from OpenBible.info Bible
+Geocoding Data, CC BY 4.0, pinned at commit 7eb18a5ee62f27b9b93bd6689ea272d76dd23b8f.
+Original source: https://github.com/openbibleinfo/Bible-Geocoding-Data
+Licence: https://creativecommons.org/licenses/by/4.0/.
+Source-specific IDs, verse associations, types and proposed representative coordinates
+are retained and reformatted. Source labels are normalized for display; duplicate
+coordinates collapsed, proposals sorted by source scores, and Atlas identity joins
+retained separately. No image or geometry assets were copied from OpenBible.
+The source uses ESV-based reference numbering; some translations differ.

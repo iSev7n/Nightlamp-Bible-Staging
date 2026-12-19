@@ -67,7 +67,7 @@ export function setupUpdates(reg, { flush, backup, lastBackup, safetyBackup, las
       <p id="nl-update-status" class="nl-update-status" role="status" aria-live="polite">Checking the release channel…</p>
       <p id="nl-update-checked" class="nl-update-footnote">Automatic checks run on launch, reconnect, resume and periodically while Nightlamp is open.</p>
       <details class="nl-release-notes" id="nl-release-notes" open>
-        <summary>Release notes <span id="nl-release-notes-version">2.8.1</span></summary>
+        <summary>Release notes <span id="nl-release-notes-version">2.8.2</span></summary>
         <ul id="nl-release-notes-list"><li>Loading release notes…</li></ul>
       </details>
       <p id="nl-notification-status" class="nl-update-footnote" role="status">Device notifications are optional.</p>

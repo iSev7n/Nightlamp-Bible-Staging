@@ -1,3 +1,9 @@
+# 2.8.2 — Scripture Geography refinement (Staging)
+
+- Compact Study header and tabs; bounded Atlas/Geography SVG controls.
+- Source-specific verse location index, related passages, and four Ruth story chapters.
+- Source citations under Settings. No automatic name-only guesses.
+
 # 2.8.1 – Scripture Geography (Staging)
 
 - Passage-linked geography in Study, Bible and Salvation Scroll.

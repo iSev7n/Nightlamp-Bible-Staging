@@ -25,7 +25,7 @@ export const stories={
  [17,20,'Succoth@Exo.12.37-Num','Leaving Succoth','God leads Israel by the wilderness rather than the direct way of the Philistines.',0],
  [20,22,'Etham@Exo.13.20-Num','Camping at Etham','Etham is described as being at the edge of the wilderness.',1]
  ]},
- 'Exodus|14':{title:'The crossing of the sea',region:'Egypt and the wilderness',intro:'The precise crossing site and route are not established. Explore the geographic proposals without treating them as facts.',events:[
+ 'Exodus|14':{title:'The crossing of the sea',region:'Egypt and the wilderness',intro:'The precise crossing site and route are not established. The sea crossing is not assigned a precise marker; explore the named camps and other indexed references.',events:[
  [1,4,'Pi-hahiroth@Exo.14.2-Num','Camping near Pi-hahiroth','Israel is instructed to camp by the sea, facing Baal-zephon. The proposed locations vary.',null],
  [21,31,'Red_Sea@Exo.10.19-Heb','Crossing the sea','The narrative describes Israel crossing the sea. The map shows possible regional identifications, not a reconstructed crossing.',null]
  ]},
@@ -105,4 +105,20 @@ Object.assign(stories,{
  [1,10,'Malta@Act.28.1','On Malta','The people of the island welcome the survivors of the shipwreck.',0],
  [13,14,'Puteoli@Act.28.13','Arriving in Italy','Paul finds fellow believers at Puteoli.',1],
  [16,31,'Rome@Jhn.11.48-Phm','Paul in Rome','Paul receives visitors and teaches about the kingdom of God.',2]]}
+});
+
+Object.assign(stories,{
+ 'Ruth|1':{title:'From Bethlehem to Moab and back',region:'Judah and Moab',intro:'Famine drives Naomi’s family eastward to Moab. Naomi and Ruth later return to Bethlehem at the beginning of barley harvest. The text does not identify the exact road or their home in Moab.',events:[
+ [1,1,'ob:a112427','Leaving Bethlehem','Elimelech and Naomi leave Bethlehem in Judah with their sons because of the famine.',0],
+ [1,6,'ob:aa0b1d6','Living in Moab','The family settles in the territory of Moab, east of the Dead Sea. The precise settlement is not named.',1],
+ [19,22,'ob:a112427','Returning to Bethlehem','Ruth accompanies Naomi to Bethlehem; they arrive at the beginning of barley harvest.',2]]},
+ 'Ruth|2':{title:'Ruth gleans near Bethlehem',region:'Judah',intro:'The harvest fields and the community of Bethlehem provide the setting for Ruth’s encounter with Boaz. The individual field is not located in Scripture.',events:[
+ [1,23,'ob:a112427','The fields near Bethlehem','Ruth gleans in the field of Boaz, who arrives from Bethlehem. Scripture supplies no coordinates for his field.',null],
+ [6,6,'ob:aa0b1d6','Ruth’s homeland','The servant identifies Ruth as the woman who returned from Moab. This is a reference to her origin, not a second journey.',null]]},
+ 'Ruth|3':{title:'At the threshing floor',region:'Bethlehem area',intro:'Naomi directs Ruth to the threshing floor of Boaz. The town setting continues from Ruth 2; the particular threshing floor is not identified.',events:[
+ [1,18,'ob:a112427','Bethlehem area','The encounter happens at a threshing floor in the story’s Bethlehem setting. The marker shows the town, not the floor.',null]]},
+ 'Ruth|4':{title:'Redemption at the city gate',region:'Bethlehem',intro:'Boaz speaks with the nearer relative and elders at the gate. Ruth is married to Boaz, and the genealogy leads to David.',events:[
+ [1,12,'ob:a112427','At the gate of Bethlehem','The property and family redemption are witnessed by the elders and people. The exact ancient gate is not identified.',null],
+ [3,3,'ob:aa0b1d6','Naomi’s return from Moab','Boaz describes Naomi as having returned from Moab. It recalls the earlier journey rather than marking an event at Moab.',null],
+ [13,22,'ob:a112427','Ruth and the family of David','The birth of Obed and the genealogy conclude the story in its Bethlehem setting.',null]]}
 });

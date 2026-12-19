@@ -1,6 +1,7 @@
 import {iconButton} from './design-system.js';
 import {TRANSLATIONS} from './translations.js';
 const sources=[
+ ['OpenBible.info','Bible Geocoding Data: source-specific place–verse associations, proposed site coordinates and regional representative points, adapted to Nightlamp’s offline index. Verse numbering may vary by translation.','https://github.com/openbibleinfo/Bible-Geocoding-Data','CC BY 4.0','https://creativecommons.org/licenses/by/4.0/'],
  ['Atlas Biblica','Place data adapted from Atlas Biblica, including STEPBible and OpenBible.info. Names and coordinates are proposals; journey connections are schematic. Full attribution is included with the offline data.','https://github.com/Gutenback/atlas-biblica-data','CC BY 4.0','https://creativecommons.org/licenses/by/4.0/'],
  ['Natural Earth','Modern land, water, shaded relief and satellite-derived land cover from Natural Earth 1:50m. Regional imagery cropped and compressed; parchment is a color treatment. Not an ancient landscape or live satellite view.','https://www.naturalearthdata.com/','Public domain','https://www.naturalearthdata.com/about/terms-of-use/'],
  ['STEP Bible','Original-language data from STEPBible.org, based on work at Tyndale House Cambridge. Reformatted from TAHOT, TAGNT, TBESG, TEHMC and TEGMC into indexed JSON. Hebrew/Aramaic tagged glosses are not full dictionary definitions.','https://STEPBible.github.io/STEPBible-Data/','CC BY 4.0','https://creativecommons.org/licenses/by/4.0/'],
