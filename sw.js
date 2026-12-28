@@ -2,7 +2,7 @@
  * sw.js - safer install + GET-only runtime caching
  */
 
-const VERSION = "2.8.9";
+const VERSION = "2.8.10";
 const WORKER_URL = new URL(self.location?.href || self.registration.scope);
 const SCOPE_PATH = new URL(self.registration.scope).pathname;
 const CHANNEL = "staging";
@@ -29,6 +29,7 @@ const PRECACHE = [
   "./js/scroll-gesture.js",
   "./js/refinement.js",
   "./js/audio.js",
+  "./js/natural.js",
   "./js/settings-menu.js",
   "./js/settings-layout.js",
   "./js/notifications.js",

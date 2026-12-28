@@ -1,11 +1,1 @@
-{
-  "version": "2.8.9",
-  "channel": "staging",
-  "title": "Live reading-size previews",
-  "publishedAt": "2026-12-19",
-  "notes": [
-    "Bible and Scroll font sliders now update separate live previews at their actual reading sizes.",
-    "Both sliders stay above the preview cards so resizing does not move the controls.",
-    "Reading preferences save when the slider is released; existing theme, update animation and local reading data are preserved."
-  ]
-}
+{"version":"2.8.10","channel":"staging","title":"Natural narration preview","publishedAt":"2026-12-27","notes":["Test four English narrators under Audio & Narration.","AI voices are optional. Use Wi-Fi for the first playback, about 117 MB.","Device speech remains the default. AI narration can pause between verses on slower devices."]}

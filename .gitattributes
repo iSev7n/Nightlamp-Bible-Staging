@@ -1,2 +1,6 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+narration/model.part* binary
+narration/*.bin binary
+narration/*.wasm binary
