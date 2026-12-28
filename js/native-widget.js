@@ -10,7 +10,10 @@ export function connectNativeWidget(snapshot) {
       const data=JSON.stringify(await snapshot());
       if(last!==data&&NightlampNative.snapshot(data))last=data;
     };
-    setInterval(push,3000);
+    const refresh=()=>push().catch(e=>console.warn('Widget refresh',e));
+    refresh();
+    document.addEventListener('nightlamp-theme-changed',refresh);
+    setInterval(refresh,3000);
     document.addEventListener('visibilitychange',push);
     return push;
   }

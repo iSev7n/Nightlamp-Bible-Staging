@@ -1,6 +1,6 @@
-# Nightlamp Bible – Staging 2.8.13
+# Nightlamp Bible – Staging 2.8.14
 
-**Audio 2.8.13** — [Installation and voice test](docs/STAGING-2.8.13.md).
+**Audio 2.8.14** — [Installation and voice test](docs/STAGING-2.8.14.md).
 
 **Staging only.** [Natural narration setup and Android test](docs/STAGING-2.8.10.md). [2.8.9 testing guide](docs/STAGING-2.8.9.md). [2.8.8 testing guide](docs/STAGING-2.8.8.md). [2.8.7 testing guide](docs/STAGING-2.8.7.md). [2.8.6 testing guide](docs/STAGING-2.8.6.md). [2.8.5 testing guide](docs/STAGING-2.8.5.md). [2.8.4 testing guide](docs/STAGING-2.8.4.md). [Geography testing guide](docs/STAGING-2.8.3.md). [Launch staging](https://isev7n.github.io/Nightlamp-Bible-Staging/).
 

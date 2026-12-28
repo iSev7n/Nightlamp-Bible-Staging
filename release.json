@@ -1,1 +1,11 @@
-{"version":"2.8.13","channel":"staging","title":"Four voices for Scripture","publishedAt":"2026-12-28","notes":["Choose Michael, Heart, Emma or George in Settings → Audio.","Listen to a single verse or the rest of a chapter in the Bible reader and Salvation Scroll.","Android staging 0.4.3 includes the English voices offline. Browser voices load on first use."]}
+{
+  "version": "2.8.14",
+  "channel": "staging",
+  "title": "On-device narration and safer reading history",
+  "publishedAt": "2026-12-28",
+  "notes": [
+    "Android staging 0.4.4 includes all four voices and offline reading.",
+    "Switch themes without restarting the reader.",
+    "Download automatic recovery copies in Your Data."
+  ]
+}

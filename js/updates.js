@@ -102,7 +102,7 @@ export function setupUpdates(reg, { flush, backup, lastBackup, safetyBackup, las
     </section>
     <section class="nl-card nl-settings" data-settings-view="release-notes">
       <details class="nl-release-notes" id="nl-release-notes" open>
-        <summary>Latest release <span id="nl-release-notes-version">2.8.13</span></summary>
+        <summary>Latest release <span id="nl-release-notes-version">2.8.14</span></summary>
         <ul id="nl-release-notes-list"><li>Loading release notes…</li></ul>
       </details>
     </section>
@@ -121,7 +121,14 @@ export function setupUpdates(reg, { flush, backup, lastBackup, safetyBackup, las
         <button class="nl-button" id="nl-update-import" type="button">Import backup</button>
         <button class="nl-button" id="nl-update-safety-export" type="button">Download safety copy</button>
       </div>
-      <p id="nl-recovery-feedback" class="nl-update-footnote" role="status"></p>
+      <h4>Automatic recovery</h4>
+      <p>Download a recent copy before restoring it in Backup &amp; Restore. Clearing site data can erase browser copies.</p>
+      <div class="nl-update-actions">
+        <button class="nl-button" data-recovery-key="auto-recovery">Latest copy</button>
+        <button class="nl-button" data-recovery-key="previous-recovery">Previous day</button>
+        ${globalThis.NightlampNative?.recover?'<button class="nl-button" id="nl-phone-copy">Android safety copy</button>':''}
+      </div>
+      <p id="nl-recovery-feedback"  class="nl-update-footnote" role="status"></p>
       <p class="nl-update-footnote">Before restoring a backup, Nightlamp saves a local safety snapshot of the current device. Restore still requires your confirmation.</p>
     </section>`;
 
@@ -478,6 +485,32 @@ export function setupUpdates(reg, { flush, backup, lastBackup, safetyBackup, las
     if(action==='later')later();
   };
 
+  if(globalThis.NightlampNative?.updateReader){
+    notificationButton.hidden=true;$('nl-notification-status').hidden=true;
+    checkedLabel.textContent='Checks the staging GitHub site for compatible reader updates. Bible data and voices remain bundled.';
+    repair.textContent='Use bundled reader';
+    $('nl-phone-copy').onclick=()=>NightlampNative.recover();
+    const launch=async action=>{
+        if(action!=='check') {
+          try{await flush();}catch{status.textContent='Backup failed. Export your data before updating.';return;}
+        }
+        checkBtn.disabled=repair.disabled=install.disabled=true;
+        status.textContent='Working…';
+        NightlampNative.updateReader(action);
+    };
+    window.nightlampUpdate=(state,v)=>{
+        checkBtn.disabled=repair.disabled=install.disabled=false;
+        install.hidden=state!=='available';
+        available.textContent=v||'—';
+        setChip(({available:'Update ready',current:'Up to date',error:'Offline',pending:'Ready'})[state]||'Staging',state==='error'?'error':'available');
+        status.textContent=({current:'The installed reader is current.',available:'A compatible staging reader is available.',error:'Update unavailable. Your current reader is still installed.',pending:'Saved. Close and reopen Nightlamp to finish.'})[state];
+    };
+    install.onclick=()=>launch('install');
+    repair.onclick=()=>launch('reset');
+    checkBtn.onclick=()=>launch('check');
+    setChip('Android staging','available');available.textContent='—';status.textContent='Tap Check now for a staging reader update.';
+    return;
+  }
   if (!reg) {
     checkBtn.disabled = repair.disabled = true;
     setChip('Unavailable', 'error');
