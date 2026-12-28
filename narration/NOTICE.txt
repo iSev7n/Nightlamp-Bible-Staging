@@ -28,3 +28,5 @@ See ONNX-LICENSE.txt and ONNX-ThirdPartyNotices.txt.
 eSpeak NG is licensed under GPL version 3 or later. See GPL-3.0.txt.
 Phonemizer source and build instructions: https://github.com/xenova/phonemizer.js
 Kokoro JS source: https://github.com/hexgrad/kokoro/tree/main/kokoro.js
+2.8.13 also exports the tokenizer for the Android engine. The Android snapshot uses
+the Android ONNX runtime and separate voice banks in place of the web model files.

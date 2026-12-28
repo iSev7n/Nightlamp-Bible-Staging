@@ -509,6 +509,7 @@ function renderTimelineInto(targetEl) {
  * ============================================================================= */
 
 async function registerServiceWorker() {
+  if(globalThis.NightlampNative)return;
   if (!("serviceWorker" in navigator)) return;
   try { const localStaging = APP_ENV === "staging" && !/\/Nightlamp-Bible-Staging(?:\/|$)/i.test(location.pathname); const workerUrl = localStaging ? "./sw.js?channel=staging" : "./sw.js"; return await navigator.serviceWorker.register(workerUrl, {updateViaCache:"none"}); }
   catch(e) { console.warn("Nightlamp service worker registration failed",e); }

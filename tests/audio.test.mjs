@@ -6,3 +6,14 @@ const prefs={...audioDefaults};const c=createAudioController({engine,Utterance:U
 c.start([rows[0]],'KJV',{scroll:true});const old=spoken.at(-1);c.toggle();c.retarget(rows[1],true);assert.equal(c.session.rows[0].verse,2);assert.equal(spoken.at(-1).text,'Verse 2');old.onend();assert.equal(c.session.status,'playing');c.toggle();const count=spoken.length;c.retarget(rows[2]);assert.equal(c.session.status,'paused');assert.equal(spoken.length,count);c.toggle();assert.equal(spoken.at(-1).text,'Verse 3');spoken.at(-1).onend();assert.equal(c.session.status,'complete');c.retarget(rows[0]);assert.equal(c.session.status,'paused');assert.equal(c.session.rows[0].verse,1);c.stop();c.retarget(rows[1],true);assert.equal(c.session,null);console.log('PASS: scroll retarget playing, paused, completed, stale callback and stopped session');
 
 const android={voiceURI:'shared',name:'English India',lang:'en_IN',localService:true};const spanish={voiceURI:'shared',name:'Spanish',lang:'es_US',localService:true};voices.push(android,spanish);assert.equal(normalizeVoiceLang('en_IN'),'en-IN');assert.equal(chooseVoice(voices,{...prefs,voiceURI:voiceKey(spanish)},'en'),spanish);assert.equal(uniqueVoices([android,spanish,android]).length,2);prefs.voiceURI=voiceKey(spanish);c.start(rows,'KJV',{preview:true});assert.equal(spoken.at(-1).lang,'es-US');assert.equal(spoken.at(-1).voice,spanish);assert.match(spoken.at(-1).text,/Señor/);c.stop();console.log('PASS: Android locale, duplicate URI, explicit selection and localized preview');
+
+// A manual Scroll swipe replaces the rest of the chapter. Ignore callbacks from the old verse.
+c.start(rows,'KJV',{scroll:true});
+const former=spoken.at(-1);
+c.retarget(rows[1],true,rows.slice(1));
+former.onend();
+assert.equal(c.session.index,0);
+assert.equal(c.session.rows.length,2);
+spoken.at(-1).onend();
+assert.equal(c.session.rows[c.session.index].verse,3);
+c.stop();

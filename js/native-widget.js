@@ -4,6 +4,16 @@ const PAGE_ORIGIN = 'https://isev7n.github.io';
 const NATIVE_APP_ORIGIN = 'android-app://isev7n.github.io';
 
 export function connectNativeWidget(snapshot) {
+  if(window.NightlampNative?.snapshot){
+    let last='';
+    const push=async()=>{
+      const data=JSON.stringify(await snapshot());
+      if(last!==data&&NightlampNative.snapshot(data))last=data;
+    };
+    setInterval(push,3000);
+    document.addEventListener('visibilitychange',push);
+    return push;
+  }
   let port = null;
   let nonce = null;
   let last = '';

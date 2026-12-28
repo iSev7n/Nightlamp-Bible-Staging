@@ -1,10 +1,23 @@
 // Staging only. No text leaves the device. One model, one pending verse.
 export const voices={af_heart:'Heart · US',am_michael:'Michael · US',bf_emma:'Emma · UK',bm_george:'George · UK'};
+export const native=!!globalThis.NightlampNative?.render;
+if(native)globalThis.nightlampReady=id=>{
+  if(!job||job.id!==id)return;
+  const current=job;job=null;clearTimeout(current.timer);
+  try{
+    const bytes=atob(NightlampNative.take(id));
+    if(!bytes.length||bytes.length%2)throw Error('Invalid speech');
+    const samples=new Float32Array(bytes.length/2);
+    for(let i=0;i<samples.length;i++)
+      samples[i]=((bytes.charCodeAt(2*i)|(bytes.charCodeAt(2*i+1)<<8))<<16>>16)/32768;
+    current.resolve(samples);
+  }catch(e){current.reject(e);}
+};
 let worker,ctx,src,job,idle,serial=0,epoch=0;
 function release(){
   clearTimeout(idle);
   worker?.terminate(); worker=null;
-  if(job){clearTimeout(job.timer);job.reject(Error('Canceled'));job=null;}
+  if(job){if(native)NightlampNative.cancel();clearTimeout(job.timer);job.reject(Error('Canceled'));job=null;}
 }
 export function cancelSpeech(stopWorker=true){
   epoch++;
@@ -27,12 +40,17 @@ function split(text){
 }
 function prepare(text,voice,progress){
   if(!worker){
-    worker=new Worker(new URL('../narration/worker.js',import.meta.url),{type:'module'});
+    worker=new Worker(new URL(native?'../narration/tokens.js':'../narration/worker.js',import.meta.url),{type:'module'});
     worker.onerror=worker.onmessageerror=()=>release();
     worker.onmessage=({data})=>{
       if(!job)return;
       if(data.progress){job.progress(data.progress);return;}
       if(data.id!==job.id)return;
+      if(data.ids){
+        try{NightlampNative.render(job.id,job.voice,JSON.stringify(data.ids));}
+        catch(e){release();}
+        return;
+      }
       clearTimeout(job.timer);
       const current=job;job=null;
       if(data.error){current.reject(Error(data.error));release();return;}
@@ -44,8 +62,8 @@ function prepare(text,voice,progress){
   if(job)throw Error('Voice busy');
   const id=++serial;
   const promise=new Promise((resolve,reject)=>{
-    job={key,id,resolve,reject,progress,timer:setTimeout(release,150000)};
-    worker.postMessage({id,text,voice});
+    job={key,id,voice,resolve,reject,progress,timer:setTimeout(release,150000)};
+    worker.postMessage({id,text:text.replace(/\bLORD\b/g,'Lord').replace(/\bGOD\b/g,'God'),voice});
   });
   return promise;
 }
