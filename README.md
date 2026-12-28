@@ -1,4 +1,6 @@
-# Nightlamp Bible – Staging 2.8.14
+# Nightlamp Bible – Staging 2.8.16
+
+[Tour and widget test guide](docs/STAGING-2.8.16.md)
 
 **Audio 2.8.14** — [Installation and voice test](docs/STAGING-2.8.14.md).
 

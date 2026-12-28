@@ -511,7 +511,7 @@ export async function initJourney(ctx) {
     }
     const modeKey = () => mode === 'custom' ? 'custom:'+customBook : mode;
     function modeState(k=modeKey()){return s.scrollModes[k] ??= {read:{},ref:null};}
-    function remember(){if(mode==='plan'){const e=lessonEntry();e.location='read';e.verse=pos;save();return;}const st=modeState();st.ref=queue[pos]||null;s.lastScrollMode=mode;if(mode==='sequential')s.position=pos;save();}
+    function remember(){if(document.getElementById("nl-tour"))return;if(mode==='plan'){const e=lessonEntry();e.location='read';e.verse=pos;save();return;}const st=modeState();st.ref=queue[pos]||null;s.lastScrollMode=mode;if(mode==='sequential')s.position=pos;save();}
     async function resumeMode(m, choose=false){
       if(m==='custom' && choose){const b=await themedInput('Choose a Bible book',{options:books,value:customBook});if(!books.includes(b)){if(page==='scroll')scroll();return;}customBook=b;s.customBook=b;}
       let q=refs;
@@ -834,7 +834,7 @@ export async function initJourney(ctx) {
     const buildBackupPayload = async () => ({
         format: 'nightlamp-2',
         backupVersion: 2,
-        appVersion: '2.8.14',
+        appVersion: '2.8.16',
         createdAt: new Date().toISOString(),
         origin: location.origin,
         readerPosition: ctx.readerPosition?.(),
@@ -1470,6 +1470,10 @@ export async function initJourney(ctx) {
             save();
         },
         highlightOpened,
+        tourPage: target=>{
+            if(target==='bible')ctx.openBibleTab('reader');
+            show(target,false);
+        },
         resetReader: () => {traditional.clear();stopReading();}
     };
 }

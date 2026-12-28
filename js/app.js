@@ -1,3 +1,4 @@
+import {setupTour} from './tour.js';
 import { setupSelectPickers } from './select-picker.js';
 import { APP_ENV } from './environment.js';
 import { normalizeReaderPosition, readReaderPosition, writeReaderPosition, visibleReaderPosition, restoreReaderPosition } from './reader-position.js';
@@ -1958,6 +1959,7 @@ init().then(() => {
   splash.classList.add("finished");
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) splash.remove();
   else setTimeout(() => splash.remove(), 200);
+  setTimeout(()=>setupTour(journey),250);
 }).catch(error => {
   console.error("Nightlamp startup failed", error);
   window.launchError();

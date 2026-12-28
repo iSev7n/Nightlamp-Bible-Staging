@@ -2,7 +2,7 @@
  * sw.js - safer install + GET-only runtime caching
  */
 
-const VERSION = "2.8.14";
+const VERSION = "2.8.16";
 const WORKER_URL = new URL(self.location?.href || self.registration.scope);
 const SCOPE_PATH = new URL(self.registration.scope).pathname;
 const CHANNEL = "staging";
@@ -20,6 +20,7 @@ const PRECACHE = [
   "./js/design-system.js",
   "./js/select-picker.js",
   "./js/journey.js",
+  "./js/tour.js",
   "./js/streak-evolution.js",
   "./js/reading-activity.js",
   "./js/native-widget.js",

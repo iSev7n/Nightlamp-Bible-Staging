@@ -1,11 +1,11 @@
 {
-  "version": "2.8.14",
   "channel": "staging",
-  "title": "On-device narration and safer reading history",
+  "version": "2.8.16",
   "publishedAt": "2026-12-28",
+  "title": "Find your way around Nightlamp",
   "notes": [
-    "Android staging 0.4.4 includes all four voices and offline reading.",
-    "Switch themes without restarting the reader.",
-    "Download automatic recovery copies in Your Data."
+    "Try the guided tour or replay it under Settings \u2192 How to use Nightlamp.",
+    "Learn about Bible, Scroll modes, notes, highlighting, saving verses and backups.",
+    "Android staging 0.4.6 adds adjustable verse widgets."
   ]
 }
